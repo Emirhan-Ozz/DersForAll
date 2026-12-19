@@ -7,6 +7,7 @@
   'use strict';
   var SITES = {
     'enesders':       { who: 'Enes',      h: 'f390e8a333b5bceceb73abf268ee274aeb5f8c745d9bc8dc4dd34465651704a2' },
+    'enes2':          { who: 'Enes',      h: '360b2ef0d3593c69082e1d82b4ce81ceb8bb470008ca059f4c7bdd9b4bd59ca8' },
     'sofl1115':       { who: 'Mustağfi',  h: '755b536c155e6f3a089e981ee912bd87565e997c73673cc56b5459b761bbe474' },
     'sudis':          { who: 'Sudiş',     h: 'f72c7526cdac104a94025fcd13a328278a4724cc9a2ad4ef14100ee00682cad2' },
     'starter-python': { who: 'Özge Abla', h: '9945d4b12a1f7ca4b510464ee918f15da6251c26b416a05335d2f6d473fad090' },

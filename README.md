@@ -3,6 +3,7 @@
 Çalışma siteleri tek repoda: https://emirhan-ozz.github.io/DersForAll/
 
 - `enesders/` · 5 derslik vize sitesi (eski repo: EnesDers)
+- `enes2/` · Enes · Yem Bilgisi (boşluk doldurma + vaka soruları, EnesDers motoru)
 - `sofl1115/` · SoFL 1115 İngilizce + `sofl1115/python/` MBP1104 + `sofl1115/web/` MBP1145 Web Tasarımı I (eski repo: SoFL1115StudyRepo)
 - `sudis/` · Sudis çalışma sitesi (eski repo: Sudis)
 - `starter-python/` · Starter–Intermediate Python (PYTHON-II PDF: 10 konu, 250 soru)

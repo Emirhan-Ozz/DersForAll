@@ -719,3 +719,10 @@ code { overflow-wrap: anywhere; }
 }
 .tabs a, .courses a { white-space: nowrap; flex: none; }
 @media (max-width: 440px) { .tabs { order: 2; } .theme-btn { order: 1; } .courses { order: 3; } }
+
+/* Dar ekran: alt ilerleme çubuğu tek satır kalsın, sabit düğmelerin altına girmesin */
+@media (max-width: 400px) {
+  .progress { flex-wrap: nowrap; gap: 8px; }
+  .progress #ptxt, .progress #pact .btn { white-space: nowrap; }
+  .progress #pact .btn { padding: 7px 12px; }
+}
