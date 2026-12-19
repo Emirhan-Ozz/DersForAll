@@ -207,7 +207,7 @@
       '<a href="#/' + cur.id + '/test" class="' + (tab === 'test' ? 'active' : '') + '">Test</a>' +
       '<a href="#/' + cur.id + '/tekrar/vaka-rehberi" class="' + (tab === 'vaka' ? 'active' : '') + '">Vaka rehberi</a>';
     $('#courseNav').style.display = COURSES.length < 2 ? 'none' : '';
-    document.title = cur ? cur.short + ' · Sınav Çalışma' : 'Sınav Çalışma';
+    document.title = cur ? cur.short + ' · Final Çalışma' : 'Final Çalışma';
     var t = document.querySelector('.topbar'); if (t) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px');
   }
 
