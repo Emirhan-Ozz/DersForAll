@@ -9,7 +9,7 @@ Bu dosya sitenin nasıl kurulduğunu anlatır. Yeni özellik eklerken ya da ayn�
 - Piyanoya dönen biri için **amaç odaklı** nota okuma defteri. Sade, hızlı, telefonda da rahat.
 - İki sekme:
   - **Genel Tekrar**: porte, sol anahtarı, fa anahtarı, ek çizgiler, büyük porte ve Orta Do, diyez/bemol, klavye, çalışma yöntemi. Her notaya ve tuşa dokununca sesi çalar.
-  - **Alıştırma**: 7 seviye, "Hatalarım", "Özel çalışma" ve ilerleme haritası.
+  - **Alıştırma**: 7 seviye, "Yanlışlarım", "Özel çalışma" ve ilerleme haritası.
 - Açık/koyu tema. Ses açılıp kapatılabilir.
 
 ## 2. İçerik kuralları
@@ -27,12 +27,12 @@ Bu dosya sitenin nasıl kurulduğunu anlatır. Yeni özellik eklerken ya da ayn�
   - *Klavye*: porteyi gör, tuşa bas. Oktav fark etmez; enarmonikler (Do♯ = Re♭) aynı tuş.
   - *Porteye yerleştir*: adı ve küçük klavyedeki yeri verilen notayı porteye koy. Fareyle tıklayınca yerleşir; dokunmatikte konum seç, ▲▼ ile ayarla, Yerleştir.
 - **Modlar**: Pratik (anında kontrol, isteğe bağlı 8/5/3 sn soru süresi), Sınav (20 soru, 100 üzerinden), Hız (60 saniyede kaç doğru). Sınav ve Hız'da en iyi skor kaydedilir.
-- **Uyarlanır seçim**: yanlış yapılan nota 3 soru sonra tekrar gelir; her nota için hata ağırlığı `localStorage`'da tutulur, ağır olanlar daha sık sorulur, doğru bildikçe ağırlık düşer. "Hatalarım" bu ağırlıktan beslenir.
+- **Uyarlanır seçim**: yanlış yapılan nota 3 soru sonra tekrar gelir; her nota için hata ağırlığı `localStorage`'da tutulur, ağır olanlar daha sık sorulur, doğru bildikçe ağırlık düşer. "Yanlışlarım" bu ağırlıktan beslenir.
 - **Yanlış cevapta** üç şey: doğru cevap ve konumu, "Senin cevabın" (ör. "bu konumu sol anahtarı gibi okumuş olabilirsin", "iki adım kaydın"), "Kural" (o anahtarın o bölgesi için kısa kural). Portede doğru nota yeşil, senin cevabın kırmızı gösterilir.
 
 ## 4. Teknik yapı
 
-Saf HTML + CSS + JavaScript. Framework yok, derleme yok, harici istek yok (yazı tipleri yerelde). GitHub Pages'te doğrudan çalışır.
+Saf HTML + CSS + JavaScript. Framework yok, derleme yok, yazı tipleri dışında harici istek yok. GitHub Pages'te doğrudan çalışır.
 
 ```
 index.html
@@ -41,8 +41,8 @@ assets/
   music.js     ← nota matematiği (tarayıcıda window.MUSIC, Node'da require)
   content.js   ← COURSE, LEVELS, RANGES, TRAPS, TOPICS, RULES
   app.js       ← yönlendirme, porte (SVG) ve klavye çizimi, ses (Web Audio), oturum
-  style.css
-  fonts/       ← Noto Music (anahtar ve işaret glifleri), Cormorant Garamond, Lora (OFL)
+  style.css    ← porte, klavye, oturum (genel görünüm kökteki tema.css ve ders.css'te)
+  fonts/       ← Noto Music (anahtar ve işaret glifleri)
 tools/verify.js
 ```
 
@@ -69,6 +69,6 @@ Satır içi biçim: `` `kod` `` ve `**kalın**`.
 
 1. İçeriği `content.js`'e yaz.
 2. `node tools/verify.js` → 0 hata.
-3. Yerel önizleme: `python -m http.server 8765` → `http://localhost:8765`.
+3. Yerel önizleme: depo kökünde `python -m http.server 8765` → `http://localhost:8765/piano/`.
 4. Kontrol: sınav modunda hepsi doğru = 100; yanlış açıklamaları görünüyor mu; telefonda yatay taşma var mı; koyu tema.
 5. Yayın: repo → Settings → Pages → `main`, `/ (root)`.

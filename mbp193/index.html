@@ -1,15 +1,21 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-ders="mbp193">
 <head>
-<script src="../gate.js?v=1"></script>
+<script src="../gate.js?v=20261226t"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f8a7e">
   <title>MBP193 · Programlama Temelleri (C#) vize çalışma</title>
   <meta name="description" content="MBP193 Programlama Temelleri (C#) vize çalışma: konu özetleri, testler, boşluk doldurma ve for / while kod yazma alıştırmaları.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f8a7e'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23fff' text-anchor='middle'%3EC%23%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=20261113j">
-  <link rel="stylesheet" href="assets/theme.css?v=20261113j">
+<meta name="theme-color" content="#051210">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='30' fill='%23003f39'/%3E%3Cg fill='none' stroke='%2371d9cb' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' transform='translate(20 20) scale(.67)'%3E%3Crect x='38' y='6' width='44' height='18' rx='9' fill='%2371d9cb' stroke='none' fill-opacity='.5'/%3E%3Cpath d='M60 24v12l32 24-32 24-32-24 32-24M60 84v24M92 60h16v48M28 60H12v48'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..700&family=Reddit+Mono:wght@400..700&family=Reddit+Sans:ital,wght@0,400..700;1,400..700&display=swap">
+<link rel="stylesheet" href="../tema.css?v=20261226t">
+<link rel="expect" href="#son" blocking="render">
+<script src="../gecis.js?v=20261226t"></script>
+<link rel="stylesheet" href="../ders.css?v=20261226t">
+<link rel="stylesheet" href="../canli.css?v=20261226t">
   <script>
     (function () {
       var t = null;
@@ -17,27 +23,16 @@
       document.documentElement.setAttribute('data-theme', t || 'light');
     })();
   </script>
-<style id="vt-slide">
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:.5s cubic-bezier(.65,0,.25,1) both vt-out-l}
-::view-transition-new(root){animation:.5s cubic-bezier(.65,0,.25,1) both vt-in-r}
-html:active-view-transition-type(back)::view-transition-old(root){animation-name:vt-out-r}
-html:active-view-transition-type(back)::view-transition-new(root){animation-name:vt-in-l}
-@keyframes vt-out-l{to{transform:translateX(-100%)}}
-@keyframes vt-in-r{from{transform:translateX(100%)}}
-@keyframes vt-out-r{to{transform:translateX(100%)}}
-@keyframes vt-in-l{from{transform:translateX(-100%)}}
-@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
-</style>
-<script id="vt-dir">
-addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var a=navigation.activation;if(!a||!a.from)return;var d=function(u){return new URL(u).pathname.replace(/index\.html$/,'').split('/').filter(Boolean).length};e.viewTransition.types.add(d(a.entry.url)<d(a.from.url)?'back':'forward')}catch(_){}});
-</script>
-<script src="../phase.js?v=1" data-scroll="tekrar"></script>
+<script src="../phase.js?v=20261226t" data-scroll="tekrar"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#tekrar"><i></i>MBP193<span> · Programlama Temelleri</span></a>
+      <nav class="gezin" aria-label="Sayfalar arası">
+      <a class="geri" href="../" aria-label="Önceki sayfaya dön" title="Önceki sayfa"><i></i><span>Geri</span></a>
+      <a class="ana" href="../" aria-label="Ana sayfaya dön" title="Ana sayfa"><i></i><span>Ana sayfa</span></a>
+    </nav>
+    <a class="brand" href="#tekrar"><i></i>MBP193<span>Programlama Temelleri</span></a>
       <nav class="tabs" aria-label="Bölümler">
         <a href="#tekrar" data-tab="tekrar">Genel Tekrar</a>
         <a href="#kod" data-tab="kod">Kod yazma</a>
@@ -52,9 +47,13 @@ addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var a=
   <script src="content.js?v=20261113a"></script>
   <script src="questions.js?v=20261113k"></script>
   <script src="kod-data.js?v=20261113a"></script>
-  <script src="kodyaz.js?v=20261113f"></script>
-  <script src="assets/app.js?v=20261113b"></script>
-<script src="../kit.js?v=20261113h"></script>
-<script src="kit-init.js?v=20261111k"></script>
+  <script src="kodyaz.js?v=20261226t"></script>
+  <script src="assets/app.js?v=20261226t"></script>
+<script src="../gezin.js?v=20261226t"></script>
+<script src="../kit.js?v=20261226t"></script>
+<script src="kit-init.js?v=20261226t"></script>
+<script src="../pano.js?v=20261226t"></script>
+<script src="../canli.js?v=20261226t"></script>
+<i id="son" hidden></i>
 </body>
 </html>

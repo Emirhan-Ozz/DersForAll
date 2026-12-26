@@ -32,17 +32,17 @@
       case 'ul': return '<ul>' + b.items.map(function (i) { return '<li>' + fmt(i) + '</li>'; }).join('') + '</ul>';
       case 'ol': return '<ol>' + b.items.map(function (i) { return '<li>' + fmt(i) + '</li>'; }).join('') + '</ol>';
       case 'quote': return '<blockquote>' + fmt(b.text) + '</blockquote>';
-      case 'code': return '<pre><code>' + esc(b.code) + '</code></pre>' + (b.out ? '<pre class="out">' + esc(b.out) + '</pre>' : '');
+      case 'code': return '<div class="codeblock"><pre class="code">' + esc(b.code) + '</pre>' + (b.out ? '<div class="out">' + esc(b.out) + '</div>' : '') + '</div>';
       case 'table':
-        return '<div class="tbl"><table><thead><tr>' + b.head.map(function (h) { return '<th>' + fmt(h) + '</th>'; }).join('') +
+        return '<div class="tbl-wrap tbl"><table><thead><tr>' + b.head.map(function (h) { return '<th>' + fmt(h) + '</th>'; }).join('') +
           '</tr></thead><tbody>' + b.rows.map(function (r) {
             return '<tr>' + r.map(function (c, i) { return '<td data-l="' + esc(b.head[i] || '') + '">' + fmt(c) + '</td>'; }).join('') + '</tr>';
           }).join('') + '</tbody></table></div>';
-      case 'trap': return '<div class="box trap"><b>Dikkat</b>' + fmt(b.text) + '</div>';
-      case 'tip': return '<div class="box tip"><b>Sınavda</b>' + fmt(b.text) + '</div>';
-      case 'low': return '<div class="box low"><b>Not</b>' + fmt(b.text) + '</div>';
-      case 'not': return '<div class="box defter"><b>Ders notun</b>' + b.blocks.map(block).join('') + '</div>';
-      case 'ek': return '<div class="box ek"><b>Ek bilgi · notta yok</b>' + fmt(b.text) + '</div>';
+      case 'trap': return '<div class="callout trap"><strong class="label">Dikkat</strong>' + fmt(b.text) + '</div>';
+      case 'tip': return '<div class="callout tip"><strong class="label">Sınavda</strong>' + fmt(b.text) + '</div>';
+      case 'low': return '<div class="callout low"><strong class="label">Not</strong>' + fmt(b.text) + '</div>';
+      case 'not': return '<div class="defter"><p class="defter-bas">Ders notun</p>' + b.blocks.map(block).join('') + '</div>';
+      case 'ek': return '<div class="callout ek"><span class="ek-bas">Ek bilgi · notta yok</span>' + fmt(b.text) + '</div>';
       case 'soru': return '<details class="soru"><summary><b>Olası soru</b><span>' + fmt(b.q) + '</span></summary><div class="soru-c"><p class="soru-h">Örnek cevap</p>' + b.blocks.map(block).join('') + '</div></details>';
       default: return '';
     }
@@ -57,68 +57,61 @@
     window.scrollTo(0, 0);
     var g = (window.SITE && window.SITE.greeting) || '';
     var cards = SUBJ.map(function (s) {
-      var n = readCount(s), tot = s.topics.length, pct = Math.round(n / tot * 100);
-      return '<a class="card" href="#' + s.id + '">' +
-        '<span class="num">' + s.no + '</span>' +
-        '<h2>' + fmt(s.title) + '</h2>' +
-        '<p class="auth">' + fmt(s.author) + '</p>' +
-        '<p class="desc">' + fmt(s.desc) + '</p>' +
-        '<div class="meta"><span>' + tot + ' başlık</span><span>' + n + '/' + tot + ' okundu</span></div>' +
-        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-        '</a>';
+      var n = readCount(s), tot = s.topics.length;
+      return '<a class="test-card" href="#' + s.id + '"><div class="t">' + fmt(s.title) + '</div>' +
+        '<div class="kim">' + fmt(s.author) + '</div><div class="d">' + fmt(s.desc) + '</div>' +
+        '<div class="noktalar okunan" aria-hidden="true">' + s.topics.map(function (t, i) { return '<i' + (isRead(s.id, t.id) ? ' class="d"' : '') + ' style="--i:' + i + '"></i>'; }).join('') + '</div>' +
+        '<div class="meta"><span class="badge exam">' + tot + ' başlık</span><span class="badge' + (n === tot ? ' best' : '') + '">' + (n === tot ? 'Hepsi okundu' : n + ' / ' + tot + ' okundu') + '</span></div></a>';
     }).join('');
+    var lead = (window.SITE && window.SITE.lead) || '';
     app.innerHTML =
-      '<section class="hero"><h1>' + fmt(g) + '</h1></section>' +
-      '<h2 class="sec-h">Dersler</h2><section class="cards">' + cards + '</section>' +
-      (window.AlmancaKitap ? '<h2 class="sec-h">Almanca</h2><section class="cards two">' +
-        '<a class="card de" href="#almanca"><span class="num">DE</span><h2>Almanca Kitap Özeti</h2><p class="auth">Dreyer / Schmitt · Grammatik aktuell</p>' +
-        '<p class="desc">Kitabın tüm konuları sırasıyla Türkçe özet, mini notlar ve cevap anahtarlı alıştırmalarla.</p>' +
-        '<div class="meta"><span>' + window.AlmancaKitap.count() + ' bölüm</span><span>Teil I–V</span></div></a>' +
-        '<a class="card de" href="#sozluk"><span class="num">Wö</span><h2>Almanca Sözlük</h2><p class="auth">Goethe Wortliste · A1, A2, B1</p>' +
-        '<p class="desc">Listelerdeki tüm kelimeler flashcard olarak; arka yüzde Türkçe anlamı.</p>' +
-        '<div class="meta"><span>' + (window.Sozluk ? window.Sozluk.size : 0) + ' kelime</span><span>Biliyorum / tekrar</span></div></a>' +
-        '</section>' : '') +
+      '<section class="kapak"><h1>' + fmt(g) + '</h1><p class="lead">' + fmt(lead) + '</p></section>' +
+      '<div class="group-title">Dersler</div><div class="home-grid">' + cards + '</div>' +
+      (window.AlmancaKitap ? '<div class="group-title">Almanca</div><div class="home-grid">' +
+        '<a class="test-card" href="#almanca"><div class="t">Almanca Kitap Özeti</div><div class="kim">Dreyer / Schmitt · Grammatik aktuell</div>' +
+        '<div class="d">Kitabın tüm konuları sırasıyla Türkçe özet, mini notlar ve cevap anahtarlı alıştırmalarla.</div>' +
+        '<div class="meta"><span class="badge exam">' + window.AlmancaKitap.count() + ' bölüm</span><span class="badge">Teil I–V</span></div></a>' +
+        '<a class="test-card" href="#sozluk"><div class="t">Almanca Sözlük</div><div class="kim">Goethe Wortliste · A1, A2, B1</div>' +
+        '<div class="d">Listelerdeki tüm kelimeler flashcard olarak; arka yüzde Türkçe anlamı.</div>' +
+        '<div class="meta"><span class="badge exam">' + (window.Sozluk ? window.Sozluk.size : 0) + ' kelime</span><span class="badge">Biliyorum / tekrar</span></div></a>' +
+        '</div>' : '') +
       (window.SudisQuiz ? window.SudisQuiz.homeSection() : '');
   }
 
   /* ---------- ders sayfası ---------- */
   function subject(s, focus) {
     document.title = s.title + ' · ' + SITE_T.split(' · ')[0];
-    var toc = s.topics.map(function (t, i) {
+    var bag = function (t, i) {
       return '<a href="#' + s.id + '/' + t.id + '" data-t="' + t.id + '" class="' + (isRead(s.id, t.id) ? 'done' : '') + '">' +
-        '<span class="i">' + topicNo(t, i) + '</span>' + fmt(t.title) + '</a>';
-    }).join('');
+        '<span class="num">' + topicNo(t, i) + '</span><span>' + fmt(t.title) + '</span></a>';
+    };
+    var toc = s.topics.map(bag).join('');
     var traps = (s.traps || []).map(function (x) {
-      return '<li><a href="#' + s.id + '/' + x.topic + '">' + fmt(x.t) + '</a></li>';
+      return '<li>' + fmt(x.t) + ' <a class="go" href="#' + s.id + '/' + x.topic + '">konu →</a></li>';
     }).join('');
     var body = s.topics.map(function (t, i) {
       var r = isRead(s.id, t.id);
-      return '<article class="topic" id="t-' + t.id + '">' +
-        (t.tag ? '<p class="ytag">' + fmt(t.tag) + '</p>' : '') +
-        '<h2><span class="i">' + topicNo(t, i) + '</span>' + fmt(t.title) + '</h2>' +
+      return '<section class="card topic" id="t-' + t.id + '">' +
+        '<div class="topic-head"><span class="n">' + topicNo(t, i) + '</span><h2>' + fmt(t.title) + '</h2>' + (t.tag ? '<span class="spacer"></span><span class="badge exam">' + fmt(t.tag) + '</span>' : '') + '</div>' +
         t.blocks.map(block).join('') +
-        '<button class="read' + (r ? ' on' : '') + '" data-t="' + t.id + '" type="button">' + (r ? '✓ Okundu' : 'Okudum olarak işaretle') + '</button>' +
-        '</article>';
+        '<button class="btn ghost read' + (r ? ' on' : '') + '" data-t="' + t.id + '" type="button">' + (r ? '✓ Okundu' : 'Okudum olarak işaretle') + '</button>' +
+        '</section>';
     }).join('');
     var idx = SUBJ.indexOf(s);
     var prev = SUBJ[idx - 1], next = SUBJ[idx + 1];
 
     app.innerHTML =
-      '<div class="crumb"><a href="#">← Ana sayfa</a></div>' +
-      '<header class="shead"><span class="num">' + s.no + '</span><div><h1>' + fmt(s.title) + '</h1>' +
-      '<p class="auth">' + fmt(s.author) + ' · <span class="src">' + fmt(s.src) + '</span></p></div></header>' +
-      '<div class="layout">' +
-        '<nav class="toc" aria-label="Başlıklar"><div class="toc-in"><p class="toc-h">Başlıklar</p>' + toc + '</div></nav>' +
-        '<div class="content">' +
-          (traps ? '<section class="traps"><h2>Akılda tut</h2><ul>' + traps + '</ul></section>' : '') +
-          body +
-          ((window.PRACTICE || {})[s.id] ? '<a class="card tcard inline" href="#test/a-' + s.id + '"><h2>Bu konunun alıştırmasını çöz →</h2><p class="desc">' + window.PRACTICE[s.id].length + ' klasik soru, anında puan ve örnek cevap.</p></a>' : '') +
-          '<div class="pn">' +
-            (prev ? '<a href="#' + prev.id + '">← ' + fmt(prev.title) + '</a>' : '<span></span>') +
-            (next ? '<a href="#' + next.id + '">' + fmt(next.title) + ' →</a>' : '<a href="#">Ana sayfa →</a>') +
-          '</div>' +
+      '<div class="review"><nav class="toc" aria-label="Başlıklar"><p class="toc-title">Başlıklar</p>' + toc + '</nav>' +
+      '<div class="review-main"><nav class="chips" aria-label="Başlıklar">' + toc + '</nav>' +
+        '<section class="kapak" id="t-format"><h1>' + fmt(s.title) + '</h1><p class="lead">' + fmt(s.author) + ' · ' + fmt(s.src) + '</p></section>' +
+        (traps ? '<section class="card"><div class="topic-head"><h2>Akılda tut</h2></div><p class="topic-src">Sınavdan önce son bakış.</p><ol class="traps-list">' + traps + '</ol></section>' : '') +
+        body +
+        ((window.PRACTICE || {})[s.id] ? '<a class="test-card featured alis" href="#test/a-' + s.id + '"><div class="t">Bu konunun alıştırmasını çöz →</div><div class="d">' + window.PRACTICE[s.id].length + ' klasik soru, anında puan ve örnek cevap.</div></a>' : '') +
+        '<div class="sayfalar">' +
+          (prev ? '<a class="btn ghost" href="#' + prev.id + '">← ' + fmt(prev.title) + '</a>' : '') +
+          (next ? '<a class="btn" href="#' + next.id + '">' + fmt(next.title) + ' →</a>' : '<a class="btn" href="#">Ana sayfa →</a>') +
         '</div>' +
-      '</div>';
+      '</div></div>';
 
     app.querySelectorAll('button.read').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -126,8 +119,7 @@
         setRead(s.id, tid, v);
         b.classList.toggle('on', v);
         b.textContent = v ? '✓ Okundu' : 'Okudum olarak işaretle';
-        var l = app.querySelector('.toc a[data-t="' + tid + '"]');
-        if (l) l.classList.toggle('done', v);
+        app.querySelectorAll('.toc a[data-t="' + tid + '"], .chips a[data-t="' + tid + '"]').forEach(function (l) { l.classList.toggle('done', v); });
       });
     });
 
@@ -139,24 +131,26 @@
     window.scrollTo(0, 0);
   }
 
-  /* aktif başlığı içindekilerde vurgula */
+  /* aktif başlığı içindekilerde vurgula (telefonda üstteki şeritte) */
   var obs = null;
   function spy() {
     if (obs) obs.disconnect();
-    if (!('IntersectionObserver' in window)) return;
-    obs = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var id = e.target.id.slice(2);
-        app.querySelectorAll('.toc a').forEach(function (a) {
-          var on = a.dataset.t === id;
-          a.classList.toggle('cur', on);
-          if (on && window.innerWidth < 900) a.scrollIntoView({ block: 'nearest', inline: 'center' });
-        });
+    var bag = [].slice.call(app.querySelectorAll('.toc a, .chips a'));
+    function isaret(id) {
+      bag.forEach(function (a) {
+        var on = a.dataset.t === id; if (on === a.classList.contains('active')) return;
+        a.classList.toggle('active', on);
+        var k = on && a.closest('.chips, .toc'); if (!k) return;
+        if (k.classList.contains('chips')) k.scrollTo({ left: a.offsetLeft - 40, behavior: 'smooth' });
+        else if (k.scrollHeight > k.clientHeight && (a.offsetTop < k.scrollTop + 30 || a.offsetTop > k.scrollTop + k.clientHeight - 60)) k.scrollTo({ top: a.offsetTop - k.clientHeight / 2 });
       });
-    }, { rootMargin: '-20% 0px -70% 0px' });
+    }
+    var ilk = app.querySelector('.topic'); if (ilk) isaret(ilk.id.slice(2));
+    if (!('IntersectionObserver' in window)) return;
+    obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) isaret(e.target.id.slice(2)); }); }, { rootMargin: '-20% 0px -70% 0px' });
     app.querySelectorAll('.topic').forEach(function (t) { obs.observe(t); });
   }
+  window.SudisSpy = spy;
 
   /* üst menüde etkin sekme */
   function navOn(p0) {
@@ -198,7 +192,7 @@
   if (tb) tb.addEventListener('click', function () {
     var nx = curTheme() === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = nx;
-    try { localStorage.setItem('sudis-tema', nx); } catch (e) {}
+    try { localStorage.setItem('sudis-renk', nx); } catch (e) {}
     icon();
   });
   icon();

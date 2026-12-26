@@ -17,8 +17,8 @@ https://emirhan-ozz.github.io/DersForAll/muzik/
 index.html            üst bar (ders seçici + Anlatım / Test), betik sırası
 assets/app.js         motor: yönlendirme, İçindekiler, bloklar, porte ve klavye çizimi
 assets/music.js       nota matematiği (Piano notes sitesinden)
-assets/style.css      Starter düzeni (EnesDers'ten)
-assets/theme.css      mor #19063B tema, müzik bileşenleri
+../tema.css, ../ders.css ortak tasarım (bütün siteler)
+assets/muzik.css      porte, klavye ve müzik kutuları
 assets/fonts/         Noto Music (müzik sembolleri)
 data/<ders>.js        App.course({...}): konular ve önemli noktalar
 kit-init.js           arama dizini

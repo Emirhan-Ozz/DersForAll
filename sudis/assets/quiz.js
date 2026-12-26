@@ -96,38 +96,40 @@
   function wrongPage(app) {
     var keys = Object.keys(getWrong()), items = keys.map(function (k) { var x = findQ(k); if (x) x.key = k; return x; }).filter(Boolean);
     document.title = 'Yanlışlarım · Sudis';
-    var head = '<div class="crumb"><a href="#">← Ana sayfa</a></div>' +
-      '<header class="shead"><span class="num">!</span><div><h1>Yanlışlarım</h1>' +
-      '<p class="auth">10 üzerinden 5\'in altında kalan cevapların. Burada 5 ve üstü aldığında listeden düşer.</p></div></header>';
-    if (!items.length) { app.innerHTML = head + '<p class="fb-note">Şu an yanlış listen boş. Alıştırma ve testleri çözdükçe zorlandığın sorular burada birikir.</p>'; return; }
-    app.innerHTML = head + '<div class="qwrap">' + items.map(function (it, i) {
-      return qCard(it.q, i + 1, subj(it.sid).title).replace('<div class="qfb"></div>', '<div class="qact"><button class="btn" type="button">Kontrol et</button></div><div class="qfb"></div>');
-    }).join('') + '</div>';
+    var head = '<div class="test-head"><a class="back" href="#">← Ana sayfa</a><h1>Yanlışlarım</h1>' +
+      '<p class="lead">10 üzerinden 5\'in altında kalan cevapların. Burada 5 ve üstü aldığında listeden düşer.</p>' + (items.length ? '<div class="info"></div>' : '') + '</div>';
+    if (!items.length) { app.innerHTML = head + '<section class="card bos">Şu an yanlış listen boş. Alıştırma ve testleri çözdükçe zorlandığın sorular burada birikir.</section>'; return; }
+    app.innerHTML = head + items.map(function (it, i) {
+      return qCard(it.q, i + 1, subj(it.sid).title).replace('<div class="qfb"></div>', '<div class="q-actions"><button class="btn" type="button">Kontrol et</button></div><div class="qfb"></div>');
+    }).join('');
     app.querySelectorAll('.qcard').forEach(function (card, i) {
       card.querySelector('.btn').addEventListener('click', function () {
         var txt = card.querySelector('textarea').value, r = grade(items[i].q, txt);
         logWrong(items[i].key, r, txt);
-        card.querySelector('.qfb').innerHTML = feedback(items[i].q, r) + (r.score >= 5 ? '<p class="fb-note"><b>Listeden çıktı.</b></p>' : '');
+        card.querySelector('.qfb').innerHTML = feedback(items[i].q, r, r.score >= 5 ? '<p class="rule"><b>Listeden çıktı.</b></p>' : ''); isaretle(card, r);
       });
     });
     window.scrollTo(0, 0);
   }
 
   /* ---------- ortak çizim ---------- */
-  function feedback(q, r) {
-    var cls = r.score >= 7 ? 'good' : r.score >= 4 ? 'mid' : 'bad';
-    var h = '<div class="fb ' + cls + '"><div class="fb-score"><b>' + fmtScore(r.score) + '</b> / ' + CONF.pointsPerQ + ' puan</div>';
-    if (r.short) h += '<p class="fb-note">Cevap çok kısa, puanlanamadı. Birkaç cümleyle açıklamayı dene.</p>';
-    if (r.hits.length) h += '<p class="fb-h">Cevabında olanlar</p><ul class="ok">' + r.hits.map(function (k) { return '<li>' + esc(k.k) + ' <span>+' + fmtScore(k.w) + '</span></li>'; }).join('') + '</ul>';
-    if (r.miss.length) h += '<p class="fb-h">Eksik kalanlar</p><ul class="no">' + r.miss.map(function (k) { return '<li>' + esc(k.k) + ' <span>' + fmtScore(k.w) + '</span></li>'; }).join('') + '</ul>';
-    h += '<details open><summary>Örnek cevap</summary><p>' + esc(q.a) + '</p></details></div>';
+  function isaretle(card, r) {
+    card.classList.toggle('is-ok', r.score >= 7); card.classList.toggle('is-part', r.score >= 4 && r.score < 7); card.classList.toggle('is-bad', r.score < 4);
+  }
+  function feedback(q, r, ek) {
+    var cls = r.score >= 7 ? 'ok' : r.score >= 4 ? 'orta' : 'bad';
+    var h = '<div class="exp"><div class="ans ' + cls + '"><span class="puan">' + fmtScore(r.score) + '</span> / ' + CONF.pointsPerQ + ' puan</div>';
+    if (r.short) h += '<p>Cevap çok kısa, puanlanamadı. Birkaç cümleyle açıklamayı dene.</p>';
+    if (r.hits.length) h += '<div class="names"><b>Cevabında olanlar</b><ul>' + r.hits.map(function (k) { return '<li>' + esc(k.k) + ' <span class="mark-ok">+' + fmtScore(k.w) + '</span></li>'; }).join('') + '</ul></div>';
+    if (r.miss.length) h += '<div class="why"><b>Eksik kalanlar</b><ul>' + r.miss.map(function (k) { return '<li>' + esc(k.k) + ' <span class="mark-bad">' + fmtScore(k.w) + '</span></li>'; }).join('') + '</ul></div>';
+    h += '<details class="ornek" open><summary>Örnek cevap</summary><p>' + esc(q.a) + '</p></details>' + (ek || '') + '</div>';
     return h;
   }
   function qCard(q, n, tag) {
-    return '<article class="topic qcard" data-q="' + q.id + '">' +
-      '<div class="qhead"><span class="i">' + n + '</span>' + (tag ? '<span class="qtag">' + esc(tag) + '</span>' : '') + '<span class="qpts">' + CONF.pointsPerQ + ' puan</span></div>' +
-      '<p class="qtext">' + esc(q.q) + '</p>' +
-      '<textarea rows="5" placeholder="Cevabını kendi cümlelerinle yaz…"></textarea>' +
+    return '<article class="q qcard" data-q="' + q.id + '">' +
+      '<div class="q-top"><span class="qn">' + n + '.</span><span class="badge exam">Klasik</span>' + (tag ? '<span class="badge">' + esc(tag) + '</span>' : '') + '<span class="qpts">' + CONF.pointsPerQ + ' puan</span></div>' +
+      '<div class="q-text">' + esc(q.q) + '</div>' +
+      '<textarea class="open-in" rows="5" aria-label="Cevabın" placeholder="Cevabını kendi cümlelerinle yaz…"></textarea>' +
       '<div class="qfb"></div></article>';
   }
 
@@ -136,18 +138,17 @@
     var s = subj(sid), list = (window.PRACTICE || {})[sid];
     if (!s || !list) { location.hash = ''; return; }
     document.title = 'Alıştırma · ' + s.title;
-    app.innerHTML = '<div class="crumb"><a href="#">← Ana sayfa</a> · <a href="#' + s.id + '">Özete dön</a></div>' +
-      '<header class="shead"><span class="num">' + s.no + '</span><div><h1>Alıştırma: ' + esc(s.title) + '</h1>' +
-      '<p class="auth">' + list.length + ' klasik soru · cevabını yaz, <b>Kontrol et</b>\'e bas, istediğin kadar düzeltip yeniden dene.</p></div></header>' +
-      '<div class="qwrap">' + list.map(function (q, i) {
-        return qCard(q, i + 1).replace('<div class="qfb"></div>', '<div class="qact"><button class="btn" type="button">Kontrol et</button></div><div class="qfb"></div>');
+    app.innerHTML = '<div class="test-head"><a class="back" href="#' + s.id + '">← Özete dön</a><h1>Alıştırma: ' + esc(s.title) + '</h1>' +
+      '<p class="lead">' + list.length + ' klasik soru. Cevabını yaz, <b>Kontrol et</b>\'e bas, istediğin kadar düzeltip yeniden dene.</p><div class="info"></div></div>' +
+      list.map(function (q, i) {
+        return qCard(q, i + 1).replace('<div class="qfb"></div>', '<div class="q-actions"><button class="btn" type="button">Kontrol et</button></div><div class="qfb"></div>');
       }).join('') +
-      '<div class="pn"><a href="#' + s.id + '">← Özete dön</a><a href="#test/rastgele">Rastgele teste geç →</a></div></div>';
+      '<div class="sayfalar dar"><a class="btn ghost" href="#' + s.id + '">← Özete dön</a><a class="btn" href="#test/rastgele">Rastgele teste geç →</a></div>';
     app.querySelectorAll('.qcard').forEach(function (card, i) {
       card.querySelector('.btn').addEventListener('click', function () {
         var txt = card.querySelector('textarea').value, r = grade(list[i], txt);
         logWrong('p:' + sid + ':' + list[i].id, r, txt);
-        card.querySelector('.qfb').innerHTML = feedback(list[i], r);
+        card.querySelector('.qfb').innerHTML = feedback(list[i], r); isaretle(card, r);
       });
     });
     window.scrollTo(0, 0);
@@ -160,14 +161,17 @@
     if (!items.length) { ids = newRandom(); items = ids.map(lookup).filter(Boolean); }
     var total = items.length * CONF.pointsPerQ, best = ls(BEST);
     document.title = 'Rastgele test · Sudis';
-    app.innerHTML = '<div class="crumb"><a href="#">← Ana sayfa</a></div>' +
-      '<header class="shead"><span class="num">?</span><div><h1>Rastgele test</h1>' +
-      '<p class="auth">' + items.length + ' klasik soru, her konudan ' + CONF.perSubject + ' tane · 100 üzerinden puanlanır' +
-      (best != null ? ' · En iyi puanın: <b>' + fmtScore(best) + '</b>' : '') + '</p></div></header>' +
-      '<div class="qwrap">' + items.map(function (it, i) { return qCard(it.q, i + 1, subj(it.sid).title); }).join('') +
-      '<div class="tbar"><button class="btn" id="finish" type="button">Testi bitir ve puanla</button>' +
-      '<button class="btn ghost" id="again" type="button">Yeni rastgele test</button></div>' +
-      '<div id="result"></div></div>';
+    app.innerHTML = '<div class="test-head"><a class="back" href="#">← Ana sayfa</a><h1>Rastgele test</h1>' +
+      '<p class="lead">' + items.length + ' klasik soru, her konudan ' + CONF.perSubject + ' tane. 100 üzerinden puanlanır.' +
+      (best != null ? ' En iyi puanın: <b>' + fmtScore(best) + '</b>.' : '') + '</p><div class="info"></div></div><div id="result"></div>' +
+      items.map(function (it, i) { return qCard(it.q, i + 1, subj(it.sid).title); }).join('') +
+      '<div class="progress" id="prog"><span><span class="done" id="cnt">0 / ' + items.length + '</span> cevaplandı</span><span class="grow"></span>' +
+      '<button class="btn ghost" id="again" type="button">Yeni test</button><button class="btn" id="finish" type="button">Bitir ve puanla</button></div>';
+    app.querySelectorAll('.qcard textarea').forEach(function (t) {
+      t.addEventListener('input', function () {
+        app.querySelector('#cnt').textContent = [].filter.call(app.querySelectorAll('.qcard textarea'), function (x) { return x.value.trim(); }).length + ' / ' + items.length;
+      });
+    });
 
     app.querySelector('#again').addEventListener('click', function () { randomTest(app, true); window.scrollTo(0, 0); });
     app.querySelector('#finish').addEventListener('click', function () {
@@ -176,16 +180,17 @@
         var txt = card.querySelector('textarea').value, r = grade(items[i].q, txt);
         logWrong('b:' + items[i].sid + ':' + items[i].q.id, r, txt);
         sum += r.score;
-        card.querySelector('.qfb').innerHTML = feedback(items[i].q, r);
+        card.querySelector('.qfb').innerHTML = feedback(items[i].q, r); isaretle(card, r);
       });
       var pct = Math.round(sum / total * 1000) / 10;
       var prev = ls(BEST);
       if (prev == null || pct > prev) ls(BEST, pct);
       var res = app.querySelector('#result');
-      res.innerHTML = '<div class="result"><p class="big">' + fmtScore(pct) + ' <span>/ 100</span></p>' +
-        '<p>' + fmtScore(sum) + ' / ' + total + ' ham puan' + (prev != null && pct > prev ? ' · <b>Yeni rekor!</b>' : '') + '</p>' +
-        '<p class="fb-note">Puan, cevabındaki anahtar kavramlara göre verilir. Eksik kalanları her sorunun altında görebilirsin.</p></div>';
-      res.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      res.innerHTML = '<div class="result"><div class="score">' + fmtScore(pct) + ' <small>/ 100</small></div>' +
+        '<div class="row2"><span>' + fmtScore(sum) + ' / ' + total + ' ham puan</span>' + (prev != null && pct > prev ? '<span><b>Yeni rekor!</b></span>' : '') + '</div>' +
+        '<p>Puan, cevabındaki anahtar kavramlara göre verilir. Eksik kalanları her sorunun altında görebilirsin.</p>' +
+        '<div class="actions"><a class="btn ghost" href="#">Ana sayfaya dön</a></div></div>';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
     window.scrollTo(0, 0);
   }
@@ -195,17 +200,16 @@
     var P = window.PRACTICE || {}, best = ls(BEST), poolN = 0;
     Object.keys(window.BANK || {}).forEach(function (k) { poolN += window.BANK[k].length; });
     var cards = (window.SUBJECTS || []).filter(function (s) { return P[s.id]; }).map(function (s) {
-      return '<a class="card tcard" href="#test/a-' + s.id + '"><span class="num">' + s.no + '</span>' +
-        '<h2>Alıştırma</h2><p class="auth">' + esc(s.title) + '</p>' +
-        '<p class="desc">' + P[s.id].length + ' klasik soru, anında puan ve örnek cevap.</p></a>';
+      return '<a class="test-card" href="#test/a-' + s.id + '"><div class="t">Alıştırma</div><div class="kim">' + esc(s.title) + '</div>' +
+        '<div class="d">Klasik soru; anında puan ve örnek cevap.</div><div class="meta"><span class="badge exam">' + P[s.id].length + ' soru</span></div></a>';
     }).join('');
-    cards += '<a class="card tcard feat" href="#test/rastgele"><span class="num">?</span><h2>Rastgele test</h2>' +
-      '<p class="auth">3 konudan karışık</p><p class="desc">Her seferinde ' + poolN + ' soruluk havuzdan, daha az gördüğün sorular öne alınarak seçilir.</p>' +
-      '<div class="meta"><span>' + (Object.keys(window.BANK || {}).length * CONF.perSubject) + ' soru · 100 puan</span><span>' + (best != null ? 'En iyi: ' + fmtScore(best) : 'Henüz çözülmedi') + '</span></div></a>';
-    var nW = Object.keys(getWrong()).length;
-    cards += '<a class="card tcard" href="#test/yanlislar"><span class="num">!</span><h2>Yanlışlarım</h2><p class="auth">Zorlandığın sorular</p>' +
-      '<p class="desc">' + (nW ? nW + ' soru bekliyor. 5 ve üstü aldığında listeden düşer.' : 'Alıştırma ve testlerde 10 üzerinden 5\'in altında kalan cevapların burada birikir.') + '</p></a>';
-    return '<section class="tests"><h2 class="sec-h">Testler</h2><div class="tcards">' + cards + '</div></section>';
+    var soruN = Object.keys(window.BANK || {}).length * CONF.perSubject, nW = Object.keys(getWrong()).length;
+    var rast = '<a class="test-card featured" href="#test/rastgele"><div class="t">Rastgele test</div><div class="kim">Bütün konulardan karışık</div>' +
+      '<div class="d">Her seferinde ' + poolN + ' soruluk havuzdan, daha az gördüğün sorular öne alınarak seçilir.</div>' +
+      '<div class="meta"><span class="badge exam">' + soruN + ' soru</span><span class="badge' + (best != null ? ' best' : '') + '">' + (best != null ? 'En iyi: ' + fmtScore(best) : 'Henüz çözülmedi') + '</span></div></a>';
+    var yan = '<a class="test-card" href="#test/yanlislar"><div class="t">Yanlışlarım</div>' +
+      '<div class="d">' + (nW ? nW + ' soru bekliyor. 5 ve üstü aldığında listeden düşer.' : 'Alıştırma ve testlerde 10 üzerinden 5\'in altında kalan cevapların burada birikir.') + '</div></a>';
+    return '<div class="group-title">Testler</div><div class="home-grid">' + yan + rast + cards + '</div>';
   }
 
   window.SudisQuiz = {

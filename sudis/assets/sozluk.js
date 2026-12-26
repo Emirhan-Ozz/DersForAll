@@ -13,7 +13,7 @@
     .replace(/[ç]/g, 'c').replace(/[ğ]/g, 'g').replace(/[ı]/g, 'i').replace(/[ş]/g, 's'); }
   function art(w) {
     var m = /^(der|die|das)\s+(.*)$/.exec(w);
-    return m ? '<span class="art art-' + m[1] + '">' + m[1] + '</span> ' + esc(m[2]) : esc(w);
+    return m ? '<span class="art ' + m[1] + '">' + m[1] + '</span> ' + esc(m[2]) : esc(w);
   }
 
   var deck = [];
@@ -42,32 +42,27 @@
     var cnt = { all: D.length, A1: 0, A2: 0, B1: 0 };
     D.forEach(function (e) { cnt[e.l]++; });
     app.innerHTML =
-      '<div class="crumb"><a href="#">← Ana sayfa</a></div>' +
-      '<header class="shead"><span class="num">Wö</span><div><h1>Almanca Sözlük</h1>' +
-      '<p class="auth">Goethe-Zertifikat Wortliste · <span class="src">A1, A2 ve B1 · ' + D.length + ' kelime</span></p></div></header>' +
+      '<section class="kapak"><h1>Almanca Sözlük</h1><p class="lead">Goethe-Zertifikat Wortliste · A1, A2 ve B1 · ' + D.length + ' kelime. Kartı çevir, bildiklerini işaretle.</p></section>' +
       '<div class="fc-wrap">' +
-        '<div class="fc-bar">' +
-          '<div class="chips" role="group" aria-label="Seviye">' + ['all', 'A1', 'A2', 'B1'].map(function (l) {
-            return '<button type="button" data-l="' + l + '" class="chip' + (st.lvl === l ? ' on' : '') + '">' + (l === 'all' ? 'Tümü' : l) + ' <small>' + cnt[l] + '</small></button>';
-          }).join('') + '</div>' +
-          '<input class="fc-q" type="search" placeholder="Kelime ara (Almanca ya da Türkçe)" value="' + esc(st.q) + '" aria-label="Ara">' +
-        '</div>' +
-        '<div class="fc-opts">' +
+        '<div class="seg" role="group" aria-label="Seviye">' + ['all', 'A1', 'A2', 'B1'].map(function (l) {
+          return '<button type="button" data-l="' + l + '" class="chip' + (st.lvl === l ? ' on' : '') + '">' + (l === 'all' ? 'Tümü' : l) + ' <small>' + cnt[l] + '</small></button>';
+        }).join('') + '</div>' +
+        '<div class="wrow fc-opts"><input class="fc-q" type="search" placeholder="Kelime ara (Almanca ya da Türkçe)" value="' + esc(st.q) + '" aria-label="Ara">' +
           '<label><input type="checkbox" data-o="shuf"' + (st.shuf ? ' checked' : '') + '> Karıştır</label>' +
           '<label><input type="checkbox" data-o="only"' + (st.only ? ' checked' : '') + '> Sadece bilmediklerim</label>' +
-          '<button type="button" class="fc-dir">' + (st.dir === 'de' ? 'Ön yüz: Almanca' : 'Ön yüz: Türkçe') + ' ⇄</button>' +
+          '<button type="button" class="btn ghost small fc-dir">' + (st.dir === 'de' ? 'Ön yüz: Almanca' : 'Ön yüz: Türkçe') + ' ⇄</button>' +
         '</div>' +
         '<div class="fc-stage"></div>' +
         '<div class="fc-nav">' +
-          '<button type="button" class="fc-prev" aria-label="Önceki">←</button>' +
-          '<button type="button" class="fc-no">Tekrar et</button>' +
-          '<button type="button" class="fc-yes">Biliyorum ✓</button>' +
-          '<button type="button" class="fc-next" aria-label="Sonraki">→</button>' +
+          '<button type="button" class="btn ghost fc-prev" aria-label="Önceki">←</button>' +
+          '<button type="button" class="btn ghost fc-no">Tekrar et</button>' +
+          '<button type="button" class="btn fc-yes">Biliyorum ✓</button>' +
+          '<button type="button" class="btn ghost fc-next" aria-label="Sonraki">→</button>' +
         '</div>' +
         '<p class="fc-meta"></p>' +
         '<p class="fc-help">Kartı çevirmek için tıkla ya da <kbd>Boşluk</kbd>; gezinmek için <kbd>←</kbd> <kbd>→</kbd>.</p>' +
       '</div>' +
-      '<div class="pn"><a href="#almanca">← Almanca Kitap Özeti</a><a href="#">Ana sayfa →</a></div>';
+      '<div class="sayfalar"><a class="btn ghost" href="#almanca">← Almanca Kitap Özeti</a><a class="btn ghost" href="#">Ana sayfa →</a></div>';
 
     rebuild(deck[st.i]);
     draw();
@@ -81,7 +76,7 @@
     });
     var qi = app.querySelector('.fc-q'), tmr;
     qi.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(function () { st.q = qi.value; rebuild(); draw(); }, 150); });
-    app.querySelectorAll('.fc-opts input').forEach(function (c) {
+    app.querySelectorAll('.fc-opts input[type="checkbox"]').forEach(function (c) {
       c.addEventListener('change', function () { st[c.dataset.o] = c.checked; saveSet(); rebuild(c.dataset.o === 'shuf' ? null : deck[st.i]); draw(); });
     });
     app.querySelector('.fc-dir').addEventListener('click', function () {

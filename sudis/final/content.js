@@ -8,6 +8,7 @@ window.SITE = {
   storeKey: 'sudis-final-okundu',
   title: 'Sudis · Final',
   greeting: 'Hoşgeldin güzelim, ne çalışmak istersin? :3',
+  lead: 'Kendi ders notların, açıklamaları ve sınavda nasıl yazılacağıyla birlikte.',
   trapsTitle: 'Akılda tut'
 };
 
@@ -32,7 +33,7 @@ window.SUBJECTS = [
     {
       id: 'genel', no: '★', title: 'Altı yöntem tek tabloda',
       blocks: [
-        { t: 'low', text: 'Yeşil **Ders notun** kutuları senin yazdığın metindir; yalnızca yazım düzeltildi. Altındaki açıklamalar o metni açar. **Ek bilgi** kutuları notunda yoktur, anlamana yardım etsin diye eklendi. Sınavda önce notundaki bilgiyi yaz.' },
+        { t: 'low', text: 'Kalem işaretli **Ders notun** kutuları senin yazdığın metindir; yalnızca yazım düzeltildi. Altındaki açıklamalar o metni açar. **Ek bilgi** kutuları notunda yoktur, anlamana yardım etsin diye eklendi. Sınavda önce notundaki bilgiyi yaz.' },
         { t: 'table', head: ['Yöntem', 'Kısaca nedir?', 'Amacı', 'Anahtar kelime'], rows: [
           ['**1.** İdeolojik eleştiri', 'Eserde saklı ya da açık ideolojiyi arar', 'Görünmeyen ideolojiyi ortaya çıkarmak', 'ideograf, ideolojik iz, Foss'],
           ['**2.** Yapı sökümcü çözümleme', 'Metindeki boşluk ve tutarsızlıklara bakar', 'Zıt çiftleri tersine çevirip metni yeniden tanımlamak', 'post yapısalcılık, dikotomi, Rosenau'],

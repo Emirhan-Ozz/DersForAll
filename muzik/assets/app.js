@@ -174,7 +174,7 @@
     tb.hidden = !cur;
     if (cur) tb.innerHTML = '<a href="#/' + cur.id + '/tekrar" class="' + (tab === 'tekrar' ? 'active' : '') + '">Anlatım</a>' +
       '<a href="#/' + cur.id + '/test" class="' + (tab === 'test' ? 'active' : '') + '">Test</a>';
-    $('#brandSub').textContent = cur ? ' · ' + cur.short : ' · ' + COURSES.length + ' ders';
+    $('#brandSub').textContent = cur ? cur.short : COURSES.length + ' ders';
     document.title = cur ? cur.code + ' ' + cur.short + ' · Müzik' : 'Müzik · ' + COURSES.length + ' ders';
     var t = document.querySelector('.topbar'); if (t) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px');
   }
@@ -183,11 +183,11 @@
   function home() {
     var nt = 0, nm2 = 0;
     COURSES.forEach(function (c) { nt += c.topics.length; c.topics.forEach(function (t) { nm2 += t.min; }); });
-    app.innerHTML = '<section class="card hero"><div class="hero-txt"><h1>Müzik dersleri</h1>' +
+    app.innerHTML = '<section class="kapak"><h1>Müzik dersleri</h1>' +
       '<p class="lead">Dört dersin kaynak kitapları konu konu ayrıldı ve <b>ayrıntılı</b> anlatıldı: piyano, viyolonsel, müzik teorisi ve antik uygarlıklar. ' +
       'Şimdilik yalnız <b>anlatım</b> var; testler derse göre sonra eklenecek.</p>' +
-      '<div class="stats"><span><b>' + COURSES.length + '</b> ders</span><span><b>' + nt + '</b> konu</span><span><b>~' + Math.round(nm2 / 60 * 10) / 10 + '</b> saat okuma</span></div></div>' +
-      '<div class="hero-staff">' + staffSVG({ clef: 'treble', notes: ['C4', 'E4', 'G4', 'C5', 'E5', 'G5'].map(function (x) { return { n: x, label: '' }; }), spacing: 34, labels: false, scale: 1.6 }) + '</div></section>' +
+      '<div class="stats"><span><b>' + COURSES.length + '</b> ders</span><span><b>' + nt + '</b> konu</span><span><b>~' + Math.round(nm2 / 60 * 10) / 10 + '</b> saat okuma</span></div>' +
+      '</section>' +
       '<div class="group-title">Dersler</div><div class="home-grid">' + COURSES.map(function (c) {
         var mins = c.topics.reduce(function (a, t) { return a + t.min; }, 0);
         return '<a class="test-card course-card" href="#/' + c.id + '"><span class="cc-g mus">' + esc(c.glyph || '♪') + '</span><div class="cc-code">' + esc(c.code) + '</div><div class="t">' + esc(c.title) + '</div><div class="d">' + esc(c.desc) + '</div>' +
@@ -202,9 +202,9 @@
 
   /* ---------- test (yakında) ---------- */
   function soon(c) {
-    app.innerHTML = '<section class="card soon-card"><span class="soon-g mus">𝄐</span><h1>Test · ' + esc(c.code) + '</h1>' +
+    app.innerHTML = '<section class="kapak"><h1>Test · ' + esc(c.code) + '</h1>' +
       '<p class="lead">Bu dersin testleri henüz eklenmedi. Sınav biçimi (test, boşluk doldurma, nota okuma, klasik) belli olunca konu testleri ve denemeler buraya gelecek.</p>' +
-      '<p style="margin:0">Şimdilik <a href="#/' + c.id + '/tekrar">anlatıma dön →</a></p></section>' +
+      '<p class="kapak-alt"><a class="btn-link" href="#/' + c.id + '/tekrar">Anlatıma dön →</a></p></section>' +
       '<div class="group-title">Konular</div><div class="test-grid">' + c.topics.map(function (t) {
         return '<a class="test-card" href="#/' + c.id + '/tekrar/' + t.id + '"><div class="t">' + t.n + '. ' + esc(t.title) + '</div><div class="d">' + esc(t.src || '') + '</div><div class="meta"><span class="badge soon">Test yakında</span><span>~' + t.min + ' dk okuma</span></div></a>';
       }).join('') + '</div>';
@@ -222,7 +222,7 @@
       '<a href="' + base + 'giris" data-sec="t-giris">Giriş</a>' +
       (c.traps && c.traps.length ? '<a href="' + base + 'onemli" data-sec="t-onemli">Önemli</a>' : '') +
       c.topics.map(function (t) { return '<a href="' + base + t.id + '" data-sec="t-' + t.id + '">' + t.n + '. ' + esc(t.short || t.title) + '</a>'; }).join('') + '</nav>';
-    var intro = '<section class="card" id="t-giris"><div class="cc-code">' + esc(c.code) + '</div><h1>' + esc(c.title) + '</h1><p class="lead" style="margin:0 0 10px">' + rich(c.lead) + '</p>' +
+    var intro = '<section class="kapak" id="t-giris"><div class="cc-code">' + esc(c.code) + '</div><h1>' + esc(c.title) + '</h1><p class="lead">' + rich(c.lead) + '</p>' +
       (c.sources ? '<div class="srcs">' + c.sources.map(function (s) { return '<div class="src"><span class="mus">' + esc(s.g || '𝄞') + '</span><div><b>' + rich(s.t) + '</b><small>' + rich(s.d) + '</small></div></div>'; }).join('') + '</div>' : '') + '</section>';
     var traps = c.traps && c.traps.length ? '<section class="card" id="t-onemli"><h2>Önemli noktalar</h2>' +
       '<p class="topic-src" style="margin-top:4px">Sınavdan önce son tekrar: en çok karıştırılan bilgiler.</p><ol class="traps-list">' + c.traps.map(function (t) {

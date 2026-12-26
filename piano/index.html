@@ -1,15 +1,23 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-ders="piano">
 <head>
-<script src="../gate.js?v=1"></script>
+<script src="../gate.js?v=20261226t"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Je te laisserai des notes · Nota okuma</title>
 <meta name="description" content="Sol ve fa anahtarında nota okuma çalışması: ek çizgiler, diyez ve bemoller, klavye.">
-<meta name="theme-color" content="#efe6d4">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%238c5a3c'/%3E%3Cellipse cx='13' cy='21' rx='6' ry='4.3' transform='rotate(-22 13 21)' fill='%23f8f2e4'/%3E%3Crect x='17.6' y='5' width='2.2' height='16' fill='%23f8f2e4'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/noto-music.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=20261113n">
+<meta name="theme-color" content="#140e05">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='30' fill='%2345310b'/%3E%3Cg fill='none' stroke='%23e6bd77' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' transform='translate(20 20) scale(.67)'%3E%3Crect x='10' y='18' width='100' height='84' rx='9'/%3E%3Cpath d='M35 70v32M60 70v32M85 70v32'/%3E%3Cpath fill='%23e6bd77' stroke='none' d='M27 18h16v46a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4zM52 18h16v46a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4zM77 18h16v46a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..700&family=Reddit+Mono:wght@400..700&family=Reddit+Sans:ital,wght@0,400..700;1,400..700&display=swap">
+<link rel="stylesheet" href="../tema.css?v=20261226t">
+<link rel="expect" href="#son" blocking="render">
+<script src="../gecis.js?v=20261226t"></script>
+<link rel="stylesheet" href="../ders.css?v=20261226t">
+<link rel="stylesheet" href="../canli.css?v=20261226t">
+<link rel="stylesheet" href="assets/style.css?v=20261226t">
 <script>
   (function () {
     try {
@@ -19,48 +27,41 @@
     } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
   })();
 </script>
-<style id="vt-slide">
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:.5s cubic-bezier(.65,0,.25,1) both vt-out-l}
-::view-transition-new(root){animation:.5s cubic-bezier(.65,0,.25,1) both vt-in-r}
-html:active-view-transition-type(back)::view-transition-old(root){animation-name:vt-out-r}
-html:active-view-transition-type(back)::view-transition-new(root){animation-name:vt-in-l}
-@keyframes vt-out-l{to{transform:translateX(-100%)}}
-@keyframes vt-in-r{from{transform:translateX(100%)}}
-@keyframes vt-out-r{to{transform:translateX(100%)}}
-@keyframes vt-in-l{from{transform:translateX(-100%)}}
-@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
-</style>
-<script id="vt-dir">
-addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var a=navigation.activation;if(!a||!a.from)return;var d=function(u){return new URL(u).pathname.replace(/index\.html$/,'').split('/').filter(Boolean).length};e.viewTransition.types.add(d(a.entry.url)<d(a.from.url)?'back':'forward')}catch(_){}});
-</script>
-<script src="../phase.js?v=1"></script>
+<script src="../phase.js?v=20261226t"></script>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="#tekrar"><i></i>Je te laisserai des notes<span> · nota okuma defteri</span></a>
+    <nav class="gezin" aria-label="Sayfalar arası">
+      <a class="geri" href="../" aria-label="Önceki sayfaya dön" title="Önceki sayfa"><i></i><span>Geri</span></a>
+      <a class="ana" href="../" aria-label="Ana sayfaya dön" title="Ana sayfa"><i></i><span>Ana sayfa</span></a>
+    </nav>
+    <a class="brand" href="#tekrar"><i></i>Piano notes</a>
     <nav class="tabs" aria-label="Bölümler">
       <a href="#tekrar" data-tab="tekrar">Genel Tekrar</a>
       <a href="#test" data-tab="test">Alıştırma</a>
     </nav>
-    <div class="tools">
-      <button type="button" class="icon-btn" id="soundBtn" aria-label="Ses"></button>
-      <button type="button" class="icon-btn theme-btn" id="themeBtn" aria-label="Tema">◐</button>
+    <div class="topbar-tools">
+      <button type="button" class="theme-btn" id="soundBtn" aria-label="Ses"></button>
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="Tema">◐</button>
     </div>
   </div>
 </header>
 
-<main id="main" class="container"></main>
+<main id="app" class="container"></main>
 
 <footer class="foot">
   <p>Notalara dokununca sesleri çalar. İlerlemen yalnızca bu tarayıcıda saklanır.</p>
 </footer>
 
-<script src="assets/music.js"></script>
-<script src="assets/content.js"></script>
-<script src="assets/app.js?v=20261113m"></script>
-<script src="../kit.js?v=20261113h"></script>
-<script src="kit-init.js?v=20261111k"></script>
+<script src="assets/music.js?v=20261226t"></script>
+<script src="assets/content.js?v=20261226t"></script>
+<script src="assets/app.js?v=20261226t"></script>
+<script src="../gezin.js?v=20261226t"></script>
+<script src="../kit.js?v=20261226t"></script>
+<script src="kit-init.js?v=20261226t"></script>
+<script src="../pano.js?v=20261226t"></script>
+<script src="../canli.js?v=20261226t"></script>
+<i id="son" hidden></i>
 </body>
 </html>

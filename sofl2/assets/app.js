@@ -15,7 +15,7 @@
     const h = location.hash.replace(/^#\/?/, '');
     const [page, id] = h.split('/');
     document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (page === 'rehber' || page === 'kelimeler' ? page : 'home')));
-    if (page === 'rehber') { app.innerHTML = window.GUIDE || ''; }
+    if (page === 'rehber') { app.innerHTML = Belge.sayfa(window.GUIDE || ''); Belge.bagla(app); }
     else if (page === 'kelimeler') { renderVocab(id ? decodeURIComponent(id) : ''); }
     else if (page === 'yanlislar') { renderWrong(); }
     else if (page === 'test' && EXAMS.find(e => e.id === id)) { renderExam(EXAMS.find(e => e.id === id)); }
@@ -29,22 +29,19 @@
     const nW = Object.keys(getWrong()).length;
     const cards = EXAMS.map(e => {
       const best = store.get('best-' + e.id, null);
-      return `<a class="card${e.featured ? ' featured' : ''}" href="#/test/${e.id}">
-        <h3>${esc(e.title)}</h3><p>${esc(e.desc)}</p>
-        ${best !== null ? `<div class="best">En iyi: ${fmt(best)} / 80</div>` : ''}</a>`;
+      return `<a class="test-card${e.featured ? ' featured' : ''}" href="#/test/${e.id}"><div class="t">${esc(e.title)}</div><div class="d">${esc(e.desc)}</div>
+        <div class="meta"><span class="badge exam">35 soru</span><span class="badge">Writing</span>${best !== null ? `<span class="badge best">En iyi: ${fmt(best)} / 80</span>` : ''}</div></a>`;
     }).join('');
-    app.innerHTML = `
-      <h1>SoFL 1115 final çalışma</h1>
-      <p class="lead">Gerçek final formatında 3 test: hocanın örnek finali ve 2 deneme finali. Her test Listening (15 soru), Reading (20 soru) ve Writing'den oluşuyor. Önce <a href="#/rehber">sınav rehberine</a> bir göz at; metinlerdeki kelimeler ve kalıplar <a href="#/kelimeler">Kelimeler</a> menüsünde.</p>
-      <div class="cards">${cards}<a class="card" href="#/yanlislar"><h3>Yanlışlarım</h3><p>${nW ? `${nW} soru bekliyor. Doğru cevapladıkça listeden düşer.` : 'Testlerde yanlış yaptığın sorular burada birikir.'}</p></a></div>
-      <h2>Nasıl çalışılır?</h2>
-      <ul>
+    app.innerHTML = Belge.kapak('SoFL 1115 final çalışma', `Gerçek final formatında 3 test: hocanın örnek finali ve 2 deneme finali. Her test Listening (15 soru), Reading (20 soru) ve Writing'den oluşuyor. Önce <a href="#/rehber">sınav rehberine</a> bir göz at; metinlerdeki kelimeler ve kalıplar <a href="#/kelimeler">Kelimeler</a> menüsünde.`) + `
+      <div class="group-title">Testler</div><div class="test-grid">${cards}<a class="test-card" href="#/yanlislar"><div class="t">Yanlışlarım</div><div class="d">${nW ? `${nW} soru bekliyor. Doğru cevapladıkça listeden düşer.` : 'Testlerde yanlış yaptığın sorular burada birikir.'}</div></a></div>
+      <div class="group-title">Nasıl çalışılır?</div><section class="card"><ul class="basamak">
         <li><b>Sınav modu</b> (varsayılan): hepsini çöz, sonda "Bitir ve puanla"ya bas. Yanlışların açıklamalarıyla görünür.</li>
-        <li><b>Anında kontrol</b>: test sayfasının üstündeki kutuyu işaretlersen her cevap hemen kontrol edilir.</li>
+        <li><b>Pratik modu</b>: test sayfasının üstünden seçersen her cevap hemen kontrol edilir.</li>
         <li>Writing otomatik puanlanmaz: kelime sayacı ve bilgi kontrol listesi var, sonra örnek cevapla karşılaştır.</li>
         <li>Dinleme kayıtları hocanınkiyle aynı akışta: 30 saniye soru okuma, diyalog, 30 saniye ara, diyalog bir daha. Her diyalogda bir erkek ve bir kadın sesi var.</li>
         <li>Dinleme sırasında metne bakma. Bitirince "Dinleme metnini göster" ile kontrol edebilirsin.</li>
-      </ul>`;
+        <li>Üstteki <b>Tek tek</b> düğmesi soruları birer birer gösterir; klavyeden <code>A</code>–<code>C</code> ile cevapla, ok tuşlarıyla gez.</li>
+      </ul></section>`;
   }
   const fmt = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
 
@@ -56,55 +53,61 @@
     ex.reading.forEach((t, ti) => t.questions.forEach((q, qi) => qs.push({ key: `R${ti}-${qi}`, q, part: 'R' })));
     const byKey = Object.fromEntries(qs.map(x => [x.key, x]));
 
-    let html = `<a href="#/" class="back">← Testler</a>
+    let html = `<div class="test-head"><a href="#/" class="back">← Testler</a>
       <h1>${esc(ex.title)}</h1><p class="lead">${esc(ex.desc)}</p>
-      <div class="jump"><a href="#" data-jump="pL">A · Listening</a><a href="#" data-jump="pR">B · Reading</a><a href="#" data-jump="pW">C · Writing</a></div>
+      <div class="bolumler"><a href="#" data-jump="pL">A · Listening</a><a href="#" data-jump="pR">B · Reading</a><a href="#" data-jump="pW">C · Writing</a></div>
+      <div class="info"><div class="seg"><button type="button" data-mod="1">Pratik</button><button type="button" data-mod="">Sınav</button></div><span id="modacik"></span></div></div>
       <div id="result"></div>`;
 
     // Listening
     let n = 0;
-    html += `<section class="part" id="pL"><h2>Part A – Listening <small>15 × 2 = 30 puan</small></h2>`;
+    html += `<section class="part" id="pL"><div class="part-bas"><h2>Part A – Listening</h2><small>15 × 2 = 30 puan</small></div>`;
     if (ex.listening.audio) html += audioBox(ex.listening.audio, null, ex.listening.audioNote);
     ex.listening.sections.forEach((s, si) => {
-      html += `<h3>${esc(s.title)}</h3><p class="instr" lang="en">${esc(s.instr)}</p>`;
+      html += `<div class="grup"><h3>${esc(s.title)}</h3><p class="instr" lang="en">${esc(s.instr)}</p>`;
       if (s.audio) html += audioBox(s.audio, `${si}`, null);
       s.questions.forEach((q, qi) => { n++; html += qHtml(`L${si}-${qi}`, q, n); });
       if (s.script) {
         html += `<details><summary>Dinleme metnini göster</summary><div class="script">${s.script.map(([sp, t]) => `<p><b>${esc(sp)}:</b> ${esc(t)}</p>`).join('')}</div></details>`;
       }
+      html += '</div>';
     });
     html += `</section>`;
 
     // Reading
     n = 0;
-    html += `<section class="part" id="pR"><h2>Part B – Reading <small>20 × 2,5 = 50 puan</small></h2>`;
+    html += `<section class="part" id="pR"><div class="part-bas"><h2>Part B – Reading</h2><small>20 × 2,5 = 50 puan</small></div>`;
     ex.reading.forEach((t, ti) => {
-      html += `<h3>${esc(t.title)}</h3><p class="instr" lang="en">Read the text and choose the correct option for each question.</p>
-        <div class="text">${t.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>${t.src ? `<p class="muted small">${esc(t.src)}</p>` : ''}`;
+      html += `<div class="grup okuma"><div class="okuma-sol"><h3>${esc(t.title)}</h3><p class="instr" lang="en">Read the text and choose the correct option for each question.</p>
+        <div class="text">${t.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>${t.src ? `<p class="kaynak">${esc(t.src)}</p>` : ''}</div><div>`;
       t.questions.forEach((q, qi) => { n++; html += qHtml(`R${ti}-${qi}`, q, n); });
+      html += '</div></div>';
     });
     html += `</section>`;
 
     // Writing
     const w = ex.writing;
-    html += `<section class="part" id="pW"><h2>Part C – Writing <small>20 puan</small></h2>
+    html += `<section class="part" id="pW"><div class="part-bas"><h2>Part C – Writing</h2><small>20 puan</small></div><div class="yaz">
       <p class="instr" lang="en">Write a paragraph (min. 120 words) about ${esc(w.name)} using the information below.</p>
-      <table class="info">${w.info.map((r, i) => `<tr data-row="${i}"><td class="chk">✓</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
-      <textarea id="wtext" placeholder="Paragrafını buraya yaz… (tarayıcıda kaydedilir)"></textarea>
+      <div class="tbl-wrap"><table class="info-tablo">${w.info.map((r, i) => `<tr data-row="${i}"><td class="chk"></td><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table></div>
+      <textarea class="open-in" id="wtext" placeholder="Paragrafını buraya yaz… (tarayıcıda kaydedilir)"></textarea>
       <div class="wstat"><span id="wwords">0 kelime</span><span id="wsent">0 cümle</span><span id="wrows">0 / ${w.info.length} bilgi</span></div>
       <p class="muted small">✓ işareti, o satırdaki bilgilerin paragrafta geçip geçmediğine bakar; dilbilgisini kontrol etmez. Fiilleri geçmiş zamanda yaz (<code>eat → ate</code>).</p>
       <details><summary>Örnek cevabı göster</summary><p class="model">${esc(w.model)}</p>
         <p class="muted small">${w.model.split(/\s+/).length} kelime, ${(w.model.match(/[.!?]/g) || []).length} cümle.</p></details>
-    </section>`;
+    </div></section>`;
 
-    html += `<div class="progress" id="prog"><span><span class="done" id="cnt">0 / ${qs.length}</span> cevaplandı</span><div class="pg"><i id="progi"></i></div>
-      <label><input type="checkbox" id="instant"${st.instant ? ' checked' : ''}> <span>Anında kontrol</span></label>
-      <button class="btn" id="reset">Baştan</button><button class="btn main" id="finish">Bitir ve puanla</button></div>`;
+    html += `<div class="progress" id="prog"><span><span class="done" id="cnt">0 / ${qs.length}</span> cevaplandı</span><span id="pscore"></span><span class="grow"></span>
+      <button type="button" class="btn ghost" id="reset">Baştan</button><button type="button" class="btn" id="finish">Bitir ve puanla</button></div>`;
     app.innerHTML = html;
 
     // olaylar
     app.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', e => {
-      e.preventDefault(); document.getElementById(a.dataset.jump).scrollIntoView({ behavior: 'smooth' });
+      e.preventDefault();
+      const odak = document.documentElement.classList.contains('odak'), ilk = { pL: 'q-L0-0', pR: 'q-R0-0' }[a.dataset.jump];
+      if (odak && ilk && window.canliGit) { canliGit(document.getElementById(ilk)); return; }
+      if (odak) { const l = app.querySelector('[data-kip="liste"]'); if (l) l.click(); }
+      document.getElementById(a.dataset.jump).scrollIntoView({ behavior: 'smooth' });
     }));
     app.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
       const key = b.dataset.k, i = +b.dataset.i;
@@ -113,19 +116,25 @@
       paint(key);
       progress();
     }));
-    document.getElementById('instant').addEventListener('change', e => {
-      st.instant = e.target.checked; store.set('instant', st.instant);
-      Object.keys(st.ans).forEach(paint);
-    });
+    app.querySelectorAll('[data-mod]').forEach(b => b.addEventListener('click', () => {
+      if (st.done || !!b.dataset.mod === st.instant) return;
+      st.instant = !!b.dataset.mod; store.set('instant', st.instant); modYaz();
+      Object.keys(st.ans).forEach(paint); progress();
+      document.dispatchEvent(new Event('change'));
+    }));
+    modYaz();
     document.getElementById('finish').addEventListener('click', finish);
     document.getElementById('reset').addEventListener('click', () => {
-      st.ans = {}; st.done = false; qs.forEach(x => paint(x.key));
-      document.getElementById('result').innerHTML = ''; progress(); window.scrollTo(0, 0);
+      renderExam(ex); window.scrollTo(0, 0);
     });
     setupAudio(ex);
     setupWriting(ex);
     progress();
 
+    function modYaz() {
+      app.querySelectorAll('[data-mod]').forEach(b => b.classList.toggle('on', !!b.dataset.mod === st.instant));
+      document.getElementById('modacik').textContent = st.instant ? 'her cevap hemen kontrol edilir' : 'cevaplar sonda puanlanır';
+    }
     function paint(key) {
       const x = byKey[key], el = document.getElementById('q-' + key), chosen = st.ans[key];
       const reveal = st.done || (st.instant && chosen !== undefined);
@@ -139,21 +148,22 @@
         b.disabled = reveal;
       });
       const fb = el.querySelector('.fb');
+      el.classList.toggle('is-ok', reveal && chosen === x.q.a); el.classList.toggle('is-bad', reveal && chosen !== x.q.a);
       if (!reveal) { fb.hidden = true; return; }
       const ok = chosen === x.q.a;
       if (chosen !== undefined) logWrong(ex.id + ':' + key, ok);
       const label = x.q.opts.length === 2 ? x.q.opts[x.q.a] : `${LET[x.q.a]}) ${x.q.opts[x.q.a]}`;
       fb.hidden = false;
-      fb.className = 'fb ' + (ok ? 'ok' : 'no');
-      fb.innerHTML = (ok ? '<strong>Doğru.</strong>' : `<strong>${chosen === undefined ? 'Boş bıraktın.' : 'Yanlış.'}</strong> Doğru cevap: <b>${esc(label)}</b>.<br>`) + ' ' + esc(x.q.exp);
+      fb.innerHTML = acikla(ok, ok ? 'Doğru.' : chosen === undefined ? 'Boş bıraktın.' : 'Yanlış.', label, x.q.exp);
     }
     function progress() {
       const c = Object.keys(st.ans).length;
       document.getElementById('cnt').textContent = `${c} / ${qs.length}`;
-      document.getElementById('progi').style.width = (100 * c / qs.length) + '%';
+      const g = qs.filter(x => st.instant && st.ans[x.key] !== undefined), d = g.filter(x => st.ans[x.key] === x.q.a).length;
+      document.getElementById('pscore').innerHTML = !st.done && g.length ? `<span class="ok">Doğru ${d}</span> · <span class="bad">Yanlış ${g.length - d}</span>` : '';
     }
     function finish() {
-      st.done = true;
+      st.done = true; progress();
       qs.forEach(x => paint(x.key));
       const cL = qs.filter(x => x.part === 'L' && st.ans[x.key] === x.q.a).length;
       const cR = qs.filter(x => x.part === 'R' && st.ans[x.key] === x.q.a).length;
@@ -161,14 +171,11 @@
       const prev = store.get('best-' + ex.id, null);
       if (prev === null || total > prev) store.set('best-' + ex.id, total);
       const blank = qs.length - Object.keys(st.ans).length;
-      document.getElementById('result').innerHTML = `<div class="result">
-        <div class="muted small">Listening + Reading</div>
-        <div class="big">${fmt(total)} / 80</div>
-        <table><tr><td>Listening</td><td>${cL} / 15 doğru</td><td><b>${cL * 2}</b> / 30</td></tr>
-        <tr><td>Reading</td><td>${cR} / 20 doğru</td><td><b>${fmt(cR * 2.5)}</b> / 50</td></tr>
-        <tr><td>Writing</td><td colspan="2" class="muted">20 puan, kendin değerlendir (örnek cevapla karşılaştır)</td></tr></table>
-        ${blank ? `<p class="muted small">${blank} soru boş kaldı.</p>` : ''}
-        <p class="small">Yanlışlar aşağıda kırmızıyla işaretli, her birinin altında açıklaması var.</p></div>`;
+      const satir = (ad, p, en) => `<div class="row"><span>${ad}</span><span class="bar"><span style="width:${100 * p / en}%"></span></span><span class="v">${fmt(p)} / ${en}</span></div>`;
+      document.getElementById('result').innerHTML = `<div class="result"><div class="score">${fmt(total)} <small>/ 80</small></div>
+        <div class="rows">${satir(`Listening · ${cL} / 15 doğru`, cL * 2, 30)}${satir(`Reading · ${cR} / 20 doğru`, cR * 2.5, 50)}</div>
+        <p>Writing 20 puan: örnek cevapla karşılaştırıp kendin değerlendir.${blank ? ` ${blank} soru boş kaldı.` : ''} Yanlışlar aşağıda kırmızıyla işaretli, her birinin altında açıklaması var.</p>
+        <div class="actions"><a class="btn ghost" href="#/">Testlere dön</a></div></div>`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
@@ -190,16 +197,16 @@
   }
   function renderWrong() {
     const items = wrongItems();
-    let html = `<a href="#/" class="back">← Testler</a><h1>Yanlışlarım</h1>
-      <p class="lead">Testlerde yanlış işaretlediğin sorular. Burada doğru cevapladığında listeden düşer.</p>`;
-    if (!items.length) { app.innerHTML = html + '<p class="muted">Şu an yanlış listen boş. Testleri çözdükçe yanlış yaptığın sorular burada birikir.</p>'; return; }
+    let html = `<div class="test-head"><a href="#/" class="back">← Testler</a><h1>Yanlışlarım</h1>
+      <p class="lead">Testlerde yanlış işaretlediğin sorular. Burada doğru cevapladığında listeden düşer.</p>${items.length ? '<div class="info"></div>' : ''}</div>`;
+    if (!items.length) { app.innerHTML = html + '<section class="card" style="max-width:860px;margin:0 auto">Şu an yanlış listen boş. Testleri çözdükçe yanlış yaptığın sorular burada birikir.</section>'; return; }
     let cur = '';
     items.forEach((x, n) => {
-      if (x.ex.id !== cur) { cur = x.ex.id; html += `<h2>${esc(x.ex.title)}</h2>`; }
+      if (x.ex.id !== cur) { cur = x.ex.id; html += `<div class="section-title"><h2>${esc(x.ex.title)}</h2></div>`; }
       const ctx = x.part === 'L'
         ? (x.sec.script ? `<details><summary>Listening · ${esc(x.sec.title)}: dinleme metni</summary><div class="script">${x.sec.script.map(([sp, t]) => `<p><b>${esc(sp)}:</b> ${esc(t)}</p>`).join('')}</div></details>` : `<p class="muted small">Listening · ${esc(x.sec.title)}</p>`)
         : `<details><summary>Reading · ${esc(x.text.title)}: metni göster</summary><div class="text">${x.text.body.map(p => `<p>${esc(p)}</p>`).join('')}</div></details>`;
-      html += ctx + qHtml('W' + n, x.q, n + 1).replace('<div class="q" ', `<div class="q" data-wid="${esc(x.id)}" `);
+      html += `<div class="grup">${ctx}${qHtml('W' + n, x.q, n + 1).replace('<div class="q" ', `<div class="q" data-wid="${esc(x.id)}" `)}</div>`;
     });
     app.innerHTML = html;
     app.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
@@ -212,26 +219,29 @@
         if (k === x.q.a) o.classList.add('right'); else if (k === i) o.classList.add('wrong');
       });
       const fb = el.querySelector('.fb'), label = x.q.opts.length === 2 ? x.q.opts[x.q.a] : `${LET[x.q.a]}) ${x.q.opts[x.q.a]}`;
-      fb.hidden = false; fb.className = 'fb ' + (ok ? 'ok' : 'no');
-      fb.innerHTML = (ok ? '<strong>Doğru, listeden çıktı.</strong>' : `<strong>Yanlış.</strong> Doğru cevap: <b>${esc(label)}</b>.<br>`) + ' ' + esc(x.q.exp);
+      fb.hidden = false; el.classList.add(ok ? 'is-ok' : 'is-bad');
+      fb.innerHTML = acikla(ok, ok ? 'Doğru, listeden çıktı.' : 'Yanlış.', label, x.q.exp);
       logWrong(x.id, ok);
     }));
   }
 
+  function acikla(ok, bas, label, exp) {
+    return `<div class="ans ${ok ? 'ok' : 'bad'}">${bas}${ok ? '' : ` Doğru cevap: ${esc(label)}`}</div>${esc(exp)}`;
+  }
   function qHtml(key, q, n) {
     const tf = q.opts.length === 2;
-    const opts = q.opts.map((o, i) => `<button class="opt" data-k="${key}" data-i="${i}"><b>${LET[i]}</b>${esc(o)}</button>`).join('');
-    return `<div class="q" id="q-${key}"><div class="stem"><span class="num">${n}.</span>${esc(q.q)}</div>
-      <div class="opts${tf ? '' : ' col'}">${opts}</div><div class="fb" hidden></div></div>`;
+    const opts = q.opts.map((o, i) => `<li><button type="button" class="opt" data-k="${key}" data-i="${i}"><span class="L">${LET[i].toUpperCase()}</span><span>${esc(o)}</span></button></li>`).join('');
+    return `<div class="q" id="q-${key}"><div class="q-top"><span class="qn">${n}.</span><span class="badge exam">${tf ? 'True / False' : 'Çoktan seçmeli'}</span></div>
+      <div class="q-text" lang="en">${esc(q.q)}</div><ul class="opts${tf ? ' tf-opts' : ''}" lang="en">${opts}</ul><div class="fb exp" hidden></div></div>`;
   }
 
   // ---------- ses ----------
   function audioBox(src, sec, note) {
     return `<div class="audio" data-src="${esc(src)}"${sec !== null ? ` data-sec="${sec}"` : ''}>
       <audio controls preload="metadata" src="${esc(src)}"></audio>
-      <div class="row">${note ? `<span class="note">${esc(note)}</span>` : ''}
+      <div class="ses-alt">${note ? `<span class="note">${esc(note)}</span>` : ''}
         ${sec !== null ? `<span class="note fallback" hidden>Ses dosyası henüz hazır değil.</span>
-        <button class="btn small speak">▶ Tarayıcı sesiyle dinle</button><button class="btn small stop" hidden>■ Durdur</button>` : ''}
+        <button type="button" class="btn ghost small speak">▶ Tarayıcı sesiyle dinle</button><button type="button" class="btn ghost small stop" hidden>■ Durdur</button>` : ''}
       </div></div>`;
   }
 
@@ -299,17 +309,16 @@
     const total = V.reduce((n, g) => n + g.items.length, 0);
     const vs = { g: 'all', t: 'all', q: q0 || '', hide: store.get('vhide', false) };
     const short = { genel: 'Sınav dili', fiil: 'Düzensiz fiiller', ornek: 'Örnek final', final1: 'Deneme 1', final2: 'Deneme 2' };
-    app.innerHTML = `<h1>Kelimeler</h1>
-      <p class="lead">Testlerdeki dinleme metinleri, okuma parçaları, sorular ve writing'den ${total} kelime ve kalıp. "Türkçeyi gizle"yi açıp kendini sına ya da kartlarla çalış.</p>
-      <div class="vctl">
-        <input type="search" id="vq" placeholder="Ara (İngilizce ya da Türkçe)…" autocomplete="off" value="${esc(vs.q)}">
-        <div class="chips" id="vg"><button data-g="all" class="on">Tümü</button>${V.map(g => `<button data-g="${g.id}">${esc(short[g.id] || g.title)}</button>`).join('')}</div>
-        <div class="chips" id="vt"><button data-t="all" class="on">Hepsi</button><button data-t="w">Kelimeler</button><button data-t="p">Kalıplar / tabirler</button></div>
-        <div class="vrow"><label><input type="checkbox" id="vhide"${vs.hide ? ' checked' : ''}> Türkçeyi gizle</label>
-          <span class="muted small" id="vcount"></span>
-          <button class="btn small" id="vcards">Kartlarla çalış</button></div>
+    app.innerHTML = `<div class="kelime">${Belge.kapak('Kelimeler', `Testlerdeki dinleme metinleri, okuma parçaları, sorular ve writing'den ${total} kelime ve kalıp. "Türkçeyi gizle"yi açıp kendini sına ya da kartlarla çalış.`)}
+      <div class="wfilters">
+        <div class="seg" id="vg"><button type="button" data-g="all" class="on">Tümü</button>${V.map(g => `<button type="button" data-g="${g.id}">${esc(short[g.id] || g.title)}</button>`).join('')}</div>
+        <div class="seg" id="vt"><button type="button" data-t="all" class="on">Hepsi</button><button type="button" data-t="w">Kelimeler</button><button type="button" data-t="p">Kalıplar / tabirler</button></div>
+        <div class="wrow"><input type="search" id="vq" placeholder="Ara (İngilizce ya da Türkçe)…" aria-label="Kelime ara" autocomplete="off" value="${esc(vs.q)}">
+          <label><input type="checkbox" id="vhide"${vs.hide ? ' checked' : ''}> Türkçeyi gizle</label>
+          <span class="hint" id="vcount"></span>
+          <button type="button" class="btn small" id="vcards">Kartlarla çalış</button></div>
       </div>
-      <div id="vlist"></div>`;
+      <div id="vlist"></div></div>`;
     const list = document.getElementById('vlist');
     const filtered = () => {
       const q = norm(vs.q.trim());
@@ -326,9 +335,9 @@
       const n = groups.reduce((a, x) => a + x.items.length, 0);
       document.getElementById('vcount').textContent = `${n} sonuç`;
       list.className = vs.hide ? 'hide-tr' : '';
-      list.innerHTML = groups.map(({ g, items }) => `<h3>${esc(g.title)}</h3><table class="vocab">${items.map(([en, tr, k]) =>
-        `<tr><td class="en" lang="en">${esc(en)}${k === 'p' ? ' <span class="tag">kalıp</span>' : ''}</td><td class="tr"><span>${esc(tr)}</span></td></tr>`).join('')}</table>`).join('')
-        || '<p class="muted">Sonuç yok.</p>';
+      list.innerHTML = groups.map(({ g, items }) => `<section class="card wcard"><h2>${esc(g.title)} <small>${items.length}</small></h2><div class="tbl-wrap"><table class="vocab">${items.map(([en, tr, k]) =>
+        `<tr><td class="en" lang="en">${esc(en)}${k === 'p' ? ' <span class="badge">kalıp</span>' : ''}</td><td class="tr"><span>${esc(tr)}</span></td></tr>`).join('')}</table></div></section>`).join('')
+        || '<section class="card">Sonuç yok.</section>';
     };
     document.getElementById('vq').addEventListener('input', e => { vs.q = e.target.value; draw(); });
     const chips = (id, key) => document.getElementById(id).addEventListener('click', e => {
@@ -351,11 +360,11 @@
     let order = deck.map((_, i) => i), i = 0, flipped = false, rev = store.get('vrev', false);
     const shuffle = () => { for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; } i = 0; };
     shuffle();
-    app.innerHTML = `<a href="#" id="cback" class="back">← Listeye dön</a><h1>Kartlar</h1>
-      <div class="vrow"><span class="muted" id="cpos"></span>
+    app.innerHTML = `<div class="kartlar"><a href="#" id="cback" class="back">← Listeye dön</a><h1>Kartlar</h1>
+      <div class="wrow"><span class="hint" id="cpos"></span>
         <label><input type="checkbox" id="crev"${rev ? ' checked' : ''}> Türkçeden İngilizceye</label></div>
-      <div class="flash" id="card" tabindex="0"><div class="front" id="cfront"></div><div class="back" id="cbackside"></div><div class="hint muted small" id="chint">Çevirmek için dokun</div></div>
-      <div class="actions"><button class="btn" id="cprev">← Önceki</button><button class="btn main" id="cnext">Sonraki →</button><button class="btn" id="cshuf">Karıştır</button></div>`;
+      <div class="flash" id="card" tabindex="0" role="button" aria-label="Kartı çevir"><div class="front" id="cfront"></div><div class="arka" id="cbackside"></div><div class="hint" id="chint">Çevirmek için dokun</div></div>
+      <div class="kart-dugme"><button type="button" class="btn ghost" id="cprev">← Önceki</button><button type="button" class="btn" id="cnext">Sonraki →</button><button type="button" class="btn ghost" id="cshuf">Karıştır</button></div></div>`;
     const show = () => {
       const [en, tr] = deck[order[i]];
       document.getElementById('cpos').textContent = `${i + 1} / ${deck.length}`;
@@ -367,6 +376,7 @@
     };
     const go = d => { i = (i + d + order.length) % order.length; flipped = false; show(); };
     document.getElementById('card').addEventListener('click', () => { flipped = !flipped; show(); });
+    document.getElementById('card').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipped = !flipped; show(); } });
     document.getElementById('cnext').addEventListener('click', () => go(1));
     document.getElementById('cprev').addEventListener('click', () => go(-1));
     document.getElementById('cshuf').addEventListener('click', () => { shuffle(); flipped = false; show(); });

@@ -20,7 +20,7 @@
   function $(s, el) { return (el || document).querySelector(s); }
   function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function fmt(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
+  function fmt(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); }
   function style() { return prefs.naming === 'letter' ? 'letter' : 'tr'; }
   function nm(n) { return M.name(n, style()); }
   function nmOct(n) { return esc(nm(n)) + '<sub>' + n.o + '</sub>'; }
@@ -34,8 +34,6 @@
     document.documentElement.setAttribute('data-theme', t);
     $('#themeBtn').textContent = '◐';
     $('#themeBtn').title = t === 'dark' ? 'Açık tema' : 'Koyu tema';
-    var mc = document.querySelector('meta[name=theme-color]');
-    if (mc) mc.setAttribute('content', t === 'dark' ? '#17130f' : '#efe6d4');
   }
   function applySound() {
     $('#soundBtn').innerHTML = prefs.sound ? '<span class="mus">♪</span>' : '<span class="mus off">♪</span>';
@@ -181,7 +179,7 @@
     stopSession();
     var h = (location.hash || '#tekrar').slice(1).split('/');
     var tab = h[0] === 'test' ? 'test' : 'tekrar';
-    $$('.tabs a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-tab') === tab); });
+    $$('.tabs a').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-tab') === tab); });
     if (tab === 'test') { if (h[1]) renderLevel(h[1]); else renderTestHome(); }
     else renderReview(h[1]);
     window.scrollTo(0, 0);
@@ -193,41 +191,46 @@
       case 'p': return '<p>' + fmt(b.text) + '</p>';
       case 'ul': return '<ul class="list">' + b.items.map(function (x) { return '<li>' + fmt(x) + '</li>'; }).join('') + '</ul>';
       case 'table':
-        return '<div class="tbl-wrap"><table class="tbl"><thead><tr>' + b.head.map(function (x) { return '<th>' + fmt(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        return '<div class="tbl-wrap"><table><thead><tr>' + b.head.map(function (x) { return '<th>' + fmt(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
           b.rows.map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + fmt(x) + '</td>'; }).join('') + '</tr>'; }).join('') +
-          '</tbody></table>' + (b.caption ? '<p class="cap">' + fmt(b.caption) + '</p>' : '') + '</div>';
+          '</tbody></table></div>' + (b.caption ? '<p class="cap">' + fmt(b.caption) + '</p>' : '');
       case 'staff':
         return '<figure class="fig">' + staffSVG({ clef: b.clef, notes: b.notes, scale: 1.9, cls: 'demo' }) + (b.caption ? '<figcaption>' + fmt(b.caption) + '</figcaption>' : '') + '</figure>';
       case 'keys':
         return '<figure class="fig">' + keyboardHTML({ from: b.from, to: b.to, labels: b.labels, mark: b.mark, cls: 'demo' }) + (b.caption ? '<figcaption>' + fmt(b.caption) + '</figcaption>' : '') + '</figure>';
-      case 'trap': return '<div class="box trap"><b>Tuzak</b>' + fmt(b.text) + '</div>';
-      case 'tip': return '<div class="box tip"><b>İpucu</b>' + fmt(b.text) + '</div>';
-      case 'low': return '<div class="box low"><b>Not</b>' + fmt(b.text) + '</div>';
+      case 'trap': return '<div class="callout trap"><span class="label">Tuzak</span> ' + fmt(b.text) + '</div>';
+      case 'tip': return '<div class="callout tip"><span class="label">İpucu</span> ' + fmt(b.text) + '</div>';
+      case 'low': return '<div class="callout low"><span class="label">Not</span> ' + fmt(b.text) + '</div>';
     }
     return '';
   }
+  function levelOf(id) { return LEVELS.filter(function (L) { return L.id === id; })[0]; }
   function renderReview(id) {
-    var main = $('#main');
+    var main = $('#app');
     var t = id && TOPICS.filter(function (x) { return x.id === id; })[0];
     if (t) {
       var i = TOPICS.indexOf(t), prev = TOPICS[i - 1], next = TOPICS[i + 1];
-      var s = '<nav class="crumb"><a href="#tekrar">← Konular</a><span>' + (i + 1) + ' / ' + TOPICS.length + '</span></nav>';
-      s += '<article class="topic card"><h1>' + esc(t.title) + '</h1>' + t.blocks.map(block).join('');
-      s += '<p class="go"><a class="btn primary" href="#test/' + t.level + '">Bu konuyu çalış →</a></p></article>';
-      s += '<nav class="pager">' + (prev ? '<a href="#tekrar/' + prev.id + '">← ' + esc(prev.title) + '</a>' : '<span></span>') +
-        (next ? '<a href="#tekrar/' + next.id + '">' + esc(next.title) + ' →</a>' : '<span></span>') + '</nav>';
-      main.innerHTML = s;
+      var links = TOPICS.map(function (x, k) {
+        return '<a href="#tekrar/' + x.id + '"' + (x === t ? ' class="active" aria-current="page"' : '') + '><span class="num">' + (k + 1) + '</span><span>' + esc(x.title) + '</span></a>';
+      }).join('');
+      main.innerHTML = '<div class="review"><nav class="toc" aria-label="Konular"><div class="toc-title">Konular</div>' + links + '</nav>' +
+        '<div class="review-main"><nav class="chips" aria-label="Konular">' + links + '</nav>' +
+        '<article class="card topic"><div class="topic-head"><span class="n">' + (i + 1) + '</span><h2>' + esc(t.title) + '</h2></div>' + t.blocks.map(block).join('') +
+        '<p class="calis"><a class="btn" href="#test/' + t.level + '">Bu konuyu çalış →</a></p></article>' +
+        '<div class="sayfalar">' + (prev ? '<a class="btn ghost" href="#tekrar/' + prev.id + '">← ' + esc(prev.title) + '</a>' : '<a class="btn ghost" href="#tekrar">← Konular</a>') +
+        (next ? '<a class="btn ghost" href="#tekrar/' + next.id + '">' + esc(next.title) + ' →</a>' : '<a class="btn ghost" href="#test">Alıştırma →</a>') + '</div></div></div>';
+      var c = $('.chips a.active'); if (c) c.parentNode.scrollLeft = c.offsetLeft - 20;
       return;
     }
-    var h = '<section class="hero"><p class="lead">' + fmt(C.reviewLead) + '</p>' +
-      '<div class="hero-staff">' + staffSVG({ clef: 'treble', notes: ['E4', 'G4', 'B4', 'D5', 'F5', 'F4', 'A4', 'C5', 'E5'], scale: 1.7, cls: 'demo', spacing: 34 }) + '</div></section>';
-    h += '<section class="card traps"><h2>Sık yapılan hatalar</h2><ul>' + TRAPS.map(function (x) {
-      return '<li><a href="#tekrar/' + x.topic + '">' + fmt(x.t) + '</a></li>';
-    }).join('') + '</ul></section>';
-    h += '<h2 class="sec">Konular</h2><ol class="topics">' + TOPICS.map(function (x, i) {
-      return '<li><a class="topic-card" href="#tekrar/' + x.id + '"><span class="num">' + (i + 1) + '</span><span class="tt">' + esc(x.title) + '</span><span class="arr">→</span></a></li>';
-    }).join('') + '</ol>';
-    main.innerHTML = h;
+    main.innerHTML = '<section class="kapak"><h1>Je te laisserai des notes</h1><p class="lead">' + fmt(C.reviewLead) + '</p></section>' +
+      '<section class="card porte-kart">' + staffSVG({ clef: 'treble', notes: ['E4', 'G4', 'B4', 'D5', 'F5', 'F4', 'A4', 'C5', 'E5'], scale: 2.1, cls: 'demo', spacing: 34 }) + '<p class="cap">Notalara dokun, sesini duy.</p></section>' +
+      '<div class="group-title">Konular</div><div class="test-grid">' + TOPICS.map(function (x, i) {
+        var L = levelOf(x.level);
+        return '<a class="test-card" href="#tekrar/' + x.id + '"><span class="t">' + (i + 1) + '. ' + esc(x.title) + '</span>' + (L ? '<span class="meta">Alıştırması: ' + esc(L.title) + '</span>' : '') + '</a>';
+      }).join('') + '</div>' +
+      '<div class="group-title">Sık yapılan hatalar</div><section class="card"><ol class="traps-list">' + TRAPS.map(function (x) {
+        return '<li>' + fmt(x.t) + '<a class="go" href="#tekrar/' + x.topic + '">konu →</a></li>';
+      }).join('') + '</ol></section>';
   }
 
   /* ---------- Alıştırma: ana sayfa ---------- */
@@ -257,21 +260,19 @@
   }
   function levelCard(L) {
     var b = bestSummary(L.id);
-    return '<a class="lvl" href="#test/' + L.id + '"><span class="no">' + L.no + '</span><span class="lt">' + esc(L.title) + '</span>' +
-      '<span class="ld">' + esc(L.desc) + '</span>' + (b ? '<span class="best">' + esc(b) + '</span>' : '') + '</a>';
+    return '<a class="test-card" href="#test/' + L.id + '"><span class="t">' + L.no + '. ' + esc(L.title) + '</span><span class="d">' + esc(L.desc) + '</span>' +
+      (b ? '<span class="meta"><span class="badge best">En iyi: ' + esc(b) + '</span></span>' : '') + '</a>';
   }
   function renderTestHome() {
-    var weak = weakItems();
-    var s = '<section class="hero"><p class="lead">' + fmt(C.testLead) + '</p></section>';
-    s += '<h2 class="sec">Seviyeler <small>önerilen sırayla</small></h2><div class="levels">' + LEVELS.map(levelCard).join('') + '</div>';
-    s += '<h2 class="sec">Kendine göre</h2><div class="levels">';
-    s += '<a class="lvl special" href="#test/hatalar"><span class="no">✎</span><span class="lt">Yanlışlarım</span><span class="ld">' +
-      (weak.length ? 'Sık karıştırdığın ' + weak.length + ' nota üzerinden çalış.' : 'Henüz biriken hata yok. Birkaç seviye çözünce burası dolar.') + '</span></a>';
-    s += '<a class="lvl special" href="#test/ozel"><span class="no">⚙</span><span class="lt">Özel çalışma</span><span class="ld">Anahtarı, aralığı ve işaretleri kendin seç.</span>' +
-      (bestSummary('ozel') ? '<span class="best">' + esc(bestSummary('ozel')) + '</span>' : '') + '</a>';
-    s += '</div>';
-    s += '<h2 class="sec">İlerleme</h2>' + progressHTML();
-    $('#main').innerHTML = s;
+    var weak = weakItems(), oz = bestSummary('ozel');
+    $('#app').innerHTML = '<section class="kapak"><h1>Alıştırma</h1><p class="lead">' + fmt(C.testLead) + '</p></section>' +
+      '<div class="group-title">Seviyeler <small>önerilen sırayla</small></div><div class="test-grid">' + LEVELS.map(levelCard).join('') + '</div>' +
+      '<div class="group-title">Kendine göre</div><div class="test-grid">' +
+      '<a class="test-card featured" href="#test/hatalar"><span class="t">Yanlışlarım</span><span class="d">' +
+      (weak.length ? 'Sık karıştırdığın ' + weak.length + ' nota üzerinden çalış.' : 'Henüz biriken hata yok. Birkaç seviye çözünce burası dolar.') + '</span></a>' +
+      '<a class="test-card featured" href="#test/ozel"><span class="t">Özel çalışma</span><span class="d">Anahtarı, aralığı ve işaretleri kendin seç.</span>' +
+      (oz ? '<span class="meta"><span class="badge best">En iyi: ' + esc(oz) + '</span></span>' : '') + '</a></div>' +
+      '<div class="group-title">İlerleme</div>' + progressHTML();
   }
   function progressHTML() {
     var total = 0, totalC = 0;
@@ -299,7 +300,7 @@
   function getLevel(id) {
     if (id === 'hatalar') {
       var items = weakItems();
-      return { id: 'hatalar', title: 'Hatalarım', desc: 'En çok karıştırdığın notalar. Doğru bildikçe listeden düşerler.', items: items, empty: items.length < 2 };
+      return { id: 'hatalar', title: 'Yanlışlarım', desc: 'En çok karıştırdığın notalar. Doğru bildikçe listeden düşerler.', items: items, empty: items.length < 2 };
     }
     if (id === 'ozel') {
       var o = prefs.ozel, clefs = {};
@@ -337,7 +338,7 @@
     var b = best[L.id + '|' + prefs.answer + '|' + prefs.mode];
     if (b != null && prefs.mode !== 'pratik') s += '<p class="help best-line">Bu ayarlarla en iyin: <b>' + b + (prefs.mode === 'hiz' ? ' doğru' : ' puan') + '</b></p>';
     if (L.empty) s += '<p class="warn">Henüz yeterli hata birikmedi. Önce birkaç seviye çöz; yanlış yaptığın notalar buraya gelir.</p>';
-    s += '<button type="button" class="btn primary big" id="startBtn"' + (L.empty ? ' disabled' : '') + '>Başla</button>';
+    s += '<button type="button" class="btn big" id="startBtn"' + (L.empty ? ' disabled' : '') + '>Başla</button>';
     return s;
   }
   var curLevel = null;
@@ -345,11 +346,10 @@
     var L = getLevel(id);
     if (!L) { location.hash = '#test'; return; }
     curLevel = L;
-    var s = '<nav class="crumb"><a href="#test">← Seviyeler</a>' + (L.no ? '<span>Seviye ' + L.no + '</span>' : '') + '</nav>';
-    s += '<header class="lvl-head"><h1>' + esc(L.title) + '</h1><p>' + esc(L.desc) + '</p>' +
-      (L.topic ? '<a class="small-link" href="#tekrar/' + L.topic + '">Konuyu tekrar et</a>' : '') + '</header>';
-    s += '<div id="setup" class="card setup">' + setupHTML(L) + '</div><div id="session"></div>';
-    $('#main').innerHTML = s;
+    var s = '<header class="test-head"><a class="back" href="#test">← Seviyeler</a><h1>' + esc(L.title) + '</h1><p class="lead">' + esc(L.desc) + '</p>' +
+      (L.topic ? '<div class="info"><a href="#tekrar/' + L.topic + '">Konuyu tekrar et</a></div>' : '') + '</header>';
+    s += '<div id="setup" class="card setup">' + setupHTML(L) + '</div><div id="result"></div>';
+    $('#app').innerHTML = s;
   }
   function onSetupClick(btn) {
     var segEl = btn.closest('.seg'), pref = segEl.getAttribute('data-pref'), v = btn.getAttribute('data-v');
@@ -398,7 +398,7 @@
                  Math.max(B1 + 8, B1 - lo * HS + 12, B1 - Math.max(lo, 4) * HS + 36) + 2];
     });
     $('#setup').hidden = true;
-    $('#session').innerHTML =
+    $('#result').innerHTML =
       '<div class="sess card">' +
       '<div class="sess-top">' +
       '<div class="stat"><b id="sCorrect">0</b><span>doğru</span></div>' +
@@ -406,7 +406,7 @@
       '<div class="stat"><b id="sStreak">0</b><span>seri</span></div>' +
       '<div class="stat"><b id="sClock">0:00</b><span>' + (S.mode === 'hiz' ? 'kalan' : 'süre') + '</span></div>' +
       '<button type="button" class="btn ghost small" id="stopBtn">Bitir</button></div>' +
-      '<div class="progress"><i id="sProg"></i></div>' +
+      '<div class="ot-cubuk"><i id="sProg"></i></div>' +
       '<div class="qbar' + (S.timer ? '' : ' off') + '"><i id="qBar"></i></div>' +
       '<div id="qPrompt" class="qprompt"></div>' +
       '<div id="qStaff" class="qstaff"></div>' +
@@ -415,7 +415,7 @@
       '</div>';
     S.iv = setInterval(tick, 250);
     next();
-    var sess = $('#session'); if (sess.scrollIntoView) sess.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    var sess = $('#result'); if (sess.scrollIntoView) sess.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
   function stopSession() {
     if (!S) return;
@@ -485,7 +485,7 @@
 
   var QX = 98, QW = 150;
   function questionStaff(extraNotes, cls) {
-    return staffSVG({ clef: S.cur.clef, notes: extraNotes, width: QW, scale: 2.7, yr: S.yr[S.cur.clef], cls: 'q ' + (cls || ''), aria: M.CLEFS[S.cur.clef].name + ' porte' });
+    return staffSVG({ clef: S.cur.clef, notes: extraNotes, width: QW, scale: 2.7, yr: S.yr[S.cur.clef], cls: 'sq ' + (cls || ''), aria: M.CLEFS[S.cur.clef].name + ' porte' });
   }
   function accRow() {
     if (!S.hasAcc) return '';
@@ -504,9 +504,9 @@
         keyboardHTML({ from: 'C' + lo, to: 'B' + hi, hi: M.midi(it.n), mark: 'C4', labels: 'none', cls: 'mini' });
       $('#qStaff').innerHTML = questionStaff([], 'place').replace('</svg>', '<g id="ghost"></g><rect class="catch" x="0" y="' + S.yr[it.clef][0] + '" width="' + QW + '" height="' + (S.yr[it.clef][1] - S.yr[it.clef][0] + 24) + '"/></svg>');
       $('#qAnswer').innerHTML = accRow() +
-        '<div class="place-ctl"><button type="button" class="btn" id="gDown" aria-label="Aşağı">▼</button>' +
-        '<button type="button" class="btn primary" id="gOk" disabled>Yerleştir</button>' +
-        '<button type="button" class="btn" id="gUp" aria-label="Yukarı">▲</button></div>';
+        '<div class="place-ctl"><button type="button" class="btn ghost" id="gDown" aria-label="Aşağı">▼</button>' +
+        '<button type="button" class="btn" id="gOk" disabled>Yerleştir</button>' +
+        '<button type="button" class="btn ghost" id="gUp" aria-label="Yukarı">▲</button></div>';
       bindPlace();
       return;
     }
@@ -612,8 +612,8 @@
     return r;
   }
   function feedbackHTML(dg) {
-    return '<div class="box yours"><b>Senin cevabın</b>' + dg.yours + '</div>' +
-      dg.rules.map(function (k) { return RULES[k] ? '<div class="box rule"><b>Kural</b>' + fmt(RULES[k]) + '</div>' : ''; }).join('');
+    return '<div class="callout trap"><span class="label">Senin cevabın</span> ' + dg.yours + '</div>' +
+      dg.rules.map(function (k) { return RULES[k] ? '<div class="callout tip"><span class="label">Kural</span> ' + fmt(RULES[k]) + '</div>' : ''; }).join('');
   }
   function markAnswerUI(it, ans, ok) {
     if (S.answer === 'isim') {
@@ -669,7 +669,7 @@
     }
     if (S.mode === 'pratik') {
       feed.innerHTML = '<div class="fb bad">✗ Doğrusu: ' + dg.correct + '</div>' + feedbackHTML(dg) +
-        '<button type="button" class="btn primary" id="contBtn">Devam <kbd>Enter</kbd></button>';
+        '<button type="button" class="btn" id="contBtn">Devam <kbd>Enter</kbd></button>';
       S.waiting = true;
       var cb = $('#contBtn'); if (cb) cb.focus({ preventScroll: true });
     } else {
@@ -684,20 +684,23 @@
     S.done = true;
     var sec = (Date.now() - S.t0) / 1000;
     var key = S.L.id + '|' + S.answer + '|' + S.mode, score, unit, isBest = false;
-    if (S.mode === 'sinav') { score = Math.round(S.correct / S.total * 100); unit = 'puan'; }
+    if (S.mode === 'sinav') { score = Math.round(S.correct / S.total * 100); unit = '/ 100'; }
     else if (S.mode === 'hiz') { score = S.correct; unit = 'doğru / 60 sn'; }
     else { score = S.asked ? Math.round(S.correct / S.asked * 100) : 0; unit = '% doğru'; }
     if (S.mode !== 'pratik' && S.asked) {
       if (best[key] == null || score > best[key]) { isBest = true; best[key] = score; save('best', best); }
     }
-    var s = '<div class="result">';
-    s += '<p class="r-score"><b>' + score + '</b><span>' + unit + '</span></p>';
+    var s = '<div class="result"><div class="score">' + score + '<small>' + unit + '</small></div>';
     if (isBest) s += '<p class="r-best">Bu ayarlarla yeni en iyin</p>';
     else if (best[key] != null && S.mode !== 'pratik') s += '<p class="r-sub">En iyin: ' + best[key] + '</p>';
     s += '<p class="r-sub">' + S.correct + ' / ' + S.asked + ' doğru · ' + mmss(sec) + ' · en uzun seri ' + S.bestStreak + '</p>';
     var seen = {}, list = S.mistakes.filter(function (m) { if (seen[m.it.key]) return false; seen[m.it.key] = 1; return true; }).slice(0, 12);
+    if (S.asked && !list.length) s += '<p class="r-clean">Hiç yanlış yok.</p>';
+    s += '<div class="actions"><button type="button" class="btn" id="againBtn">Tekrar</button>' +
+      '<button type="button" class="btn ghost" id="setupBtn">Ayarları değiştir</button>' +
+      '<a class="btn ghost" href="#test">Seviyeler</a></div></div>';
     if (list.length) {
-      s += '<h3>Yanlışların</h3><div class="mlist">';
+      s += '<div class="group-title">Yanlışların</div><section class="card mlist">';
       list.forEach(function (m) {
         var dg = diagnose(m.it, m.ans, m.mode);
         var notes = [{ n: m.it.n, x: dg.ghost ? 76 : QX, cls: 'ok', label: nm(m.it.n) }];
@@ -705,12 +708,10 @@
         s += '<div class="mitem">' + staffSVG({ clef: m.it.clef, notes: notes, width: QW, scale: 1.3, cls: 'mini-staff' }) +
           '<div class="mtext"><p>' + dg.correct + '</p><p class="why">' + dg.yours + '</p></div></div>';
       });
-      s += '</div>';
-    } else if (S.asked) s += '<p class="r-clean">Hiç yanlış yok.</p>';
-    s += '<div class="r-btns"><button type="button" class="btn primary" id="againBtn">Tekrar</button>' +
-      '<button type="button" class="btn" id="setupBtn">Ayarları değiştir</button>' +
-      '<a class="btn ghost" href="#test">Seviyeler</a></div></div>';
-    $('#session').innerHTML = '<div class="sess card">' + s + '</div>';
+      s += '</section>';
+    }
+    $('#result').innerHTML = s;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   /* ---------- olaylar ---------- */
@@ -721,9 +722,9 @@
     if ((el = t.closest('#soundBtn'))) { prefs.sound = !prefs.sound; savePrefs(); applySound(); if (prefs.sound) playMidi(60); return; }
     if ((el = t.closest('#setup .seg button'))) { onSetupClick(el); return; }
     if ((el = t.closest('#startBtn'))) { startSession(); return; }
-    if ((el = t.closest('#stopBtn'))) { if (S && S.asked) finish(); else { stopSession(); $('#session').innerHTML = ''; $('#setup').hidden = false; } return; }
+    if ((el = t.closest('#stopBtn'))) { if (S && S.asked) finish(); else { stopSession(); $('#result').innerHTML = ''; $('#setup').hidden = false; } return; }
     if ((el = t.closest('#againBtn'))) { startSession(); return; }
-    if ((el = t.closest('#setupBtn'))) { stopSession(); $('#session').innerHTML = ''; $('#setup').hidden = false; $('#setup').innerHTML = setupHTML(curLevel); return; }
+    if ((el = t.closest('#setupBtn'))) { stopSession(); $('#result').innerHTML = ''; $('#setup').hidden = false; $('#setup').innerHTML = setupHTML(curLevel); return; }
     if ((el = t.closest('#contBtn'))) { next(); return; }
     if ((el = t.closest('#resetStats'))) {
       if (window.confirm('Tüm ilerleme ve en iyi skorlar silinsin mi?')) { stats = {}; best = {}; save('stats', stats); save('best', best); renderTestHome(); }

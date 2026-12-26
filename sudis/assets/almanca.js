@@ -29,20 +29,20 @@
       case 'p': return '<p>' + fmt(b.text) + '</p>';
       case 'ul': return '<ul>' + b.items.map(function (i) { return '<li>' + fmt(i) + '</li>'; }).join('') + '</ul>';
       case 'table':
-        return '<div class="tbl de-tbl"><table><thead><tr>' + b.head.map(function (h) { return '<th>' + fmt(h) + '</th>'; }).join('') +
+        return '<div class="tbl-wrap"><table><thead><tr>' + b.head.map(function (h) { return '<th>' + fmt(h) + '</th>'; }).join('') +
           '</tr></thead><tbody>' + b.rows.map(function (r) {
             return '<tr>' + r.map(function (c, i) { return '<td data-l="' + esc(b.head[i] || '') + '">' + fmt(c) + '</td>'; }).join('') + '</tr>';
           }).join('') + '</tbody></table></div>';
       case 'ex':
         return '<dl class="ex">' + b.rows.map(function (r) { return '<div><dt>' + fmt(r[0]) + '</dt><dd>' + fmt(r[1]) + '</dd></div>'; }).join('') + '</dl>';
-      case 'note': return '<div class="box tip"><b>Mini not</b>' + fmt(b.text) + '</div>';
-      case 'trap': return '<div class="box trap"><b>Dikkat</b>' + fmt(b.text) + '</div>';
+      case 'note': return '<div class="callout tip"><strong class="label">Mini not</strong>' + fmt(b.text) + '</div>';
+      case 'trap': return '<div class="callout trap"><strong class="label">Dikkat</strong>' + fmt(b.text) + '</div>';
       case 'ue':
         ueN++;
-        return '<section class="ue"><div class="ue-h"><span class="ue-tag">Alıştırma</span><p>' + fmt(b.instr) + '</p>' +
-          '<button type="button" class="ue-all">Tüm cevapları göster</button></div><ol>' +
+        return '<section class="ue"><div class="ue-h"><span class="badge exam">Alıştırma</span><p>' + fmt(b.instr) + '</p>' +
+          '<button type="button" class="btn ghost small ue-all">Tüm cevapları göster</button></div><ol>' +
           b.items.map(function (it) {
-            return '<li><span class="q">' + fmt(it[0]) + '</span><button type="button" class="ans" aria-expanded="false">Cevap</button>' +
+            return '<li><span class="ue-q">' + fmt(it[0]) + '</span><button type="button" class="btn ghost small ans" aria-expanded="false">Cevap</button>' +
               '<span class="a">' + fmt(it[1]) + '</span></li>';
           }).join('') + '</ol></section>';
       default: return '';
@@ -54,36 +54,18 @@
     if (built) return built;
     var toc = '', body = '';
     PARTS.forEach(function (p) {
-      toc += '<p class="toc-h">' + esc(p.title) + '</p>' + p.secs.map(function (s) {
-        return '<a href="#almanca/' + s.id + '" data-t="' + s.id + '"><span class="i">' + esc(s.no) + '</span>' + fmt(s.title) + '</a>';
+      toc += '<p class="toc-title">' + esc(p.title) + '</p>' + p.secs.map(function (s) {
+        return '<a href="#almanca/' + s.id + '" data-t="' + s.id + '"><span class="num">' + esc(s.no) + '</span><span>' + fmt(s.title) + '</span></a>';
       }).join('');
       body += '<div class="partsep" id="p-' + p.id + '"><span>' + esc(p.title) + '</span><h2>' + fmt(p.desc) + '</h2></div>' +
         p.secs.map(function (s) {
-          return '<article class="topic" id="t-' + s.id + '"><h2><span class="i">' + esc(s.no) + '</span>' + fmt(s.title) +
-            '<small class="pg">s. ' + s.page + '</small></h2>' + s.blocks.map(block).join('') + '</article>';
+          return '<section class="card topic" id="t-' + s.id + '"><div class="topic-head"><span class="n">' + esc(s.no) + '</span><h2>' + fmt(s.title) +
+            '</h2><span class="spacer"></span><span class="badge">s. ' + s.page + '</span></div>' + s.blocks.map(block).join('') + '</section>';
         }).join('');
     });
     var n = PARTS.reduce(function (a, p) { return a + p.secs.length; }, 0);
     built = { toc: toc, body: body, n: n };
     return built;
-  }
-
-  var obs = null;
-  function spy(app) {
-    if (obs) obs.disconnect();
-    if (!('IntersectionObserver' in window)) return;
-    obs = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var id = e.target.id.slice(2);
-        app.querySelectorAll('.toc a').forEach(function (a) {
-          var on = a.dataset.t === id;
-          a.classList.toggle('cur', on);
-          if (on && window.innerWidth < 900) a.scrollIntoView({ block: 'nearest', inline: 'center' });
-        });
-      });
-    }, { rootMargin: '-20% 0px -70% 0px' });
-    app.querySelectorAll('.topic').forEach(function (t) { obs.observe(t); });
   }
 
   function render(app, focus) {
@@ -95,18 +77,13 @@
     var b = build();
     app.dataset.subj = 'almanca';
     app.innerHTML =
-      '<div class="crumb"><a href="#">← Ana sayfa</a></div>' +
-      '<header class="shead"><span class="num">DE</span><div><h1>Almanca Kitap Özeti</h1>' +
-      '<p class="auth">Dreyer / Schmitt · <span class="src">Lehr- und Übungsbuch der deutschen Grammatik – aktuell</span></p></div></header>' +
-      '<div class="layout">' +
-        '<nav class="toc" aria-label="Bölümler"><div class="toc-in">' + b.toc + '</div></nav>' +
-        '<div class="content">' +
-          '<section class="traps intro"><h2>Nasıl kullanılır?</h2><p>Konular kitabın sırasını izler; her başlığın yanında kitaptaki sayfa numarası var. ' +
-          'Bölüm sonlarındaki alıştırmalar kitaptakilere benzer biçimde hazırlandı. Önce kendin çöz, sonra <b>Cevap</b> düğmesiyle kontrol et.</p></section>' +
-          b.body +
-          '<div class="pn"><a href="#">← Ana sayfa</a><a href="#sozluk">Almanca Sözlük →</a></div>' +
-        '</div>' +
-      '</div>';
+      '<div class="review"><nav class="toc" aria-label="Bölümler">' + b.toc + '</nav>' +
+      '<div class="review-main"><nav class="chips" aria-label="Bölümler">' + b.toc.replace(/<p class="toc-title">.*?<\/p>/g, '') + '</nav>' +
+        '<section class="kapak" id="t-format"><h1>Almanca Kitap Özeti</h1><p class="lead">Dreyer / Schmitt · Lehr- und Übungsbuch der deutschen Grammatik – aktuell. Konular kitabın sırasını izler, her başlığın yanında kitaptaki sayfa numarası var. ' +
+        'Bölüm sonlarındaki alıştırmaları önce kendin çöz, sonra <b>Cevap</b> düğmesiyle kontrol et.</p></section>' +
+        b.body +
+        '<div class="sayfalar"><a class="btn ghost" href="#">← Ana sayfa</a><a class="btn" href="#sozluk">Almanca Sözlük →</a></div>' +
+      '</div></div>';
 
     app.querySelectorAll('.ue').forEach(function (u) {
       var all = u.querySelector('.ue-all');
@@ -131,7 +108,7 @@
       });
     });
 
-    spy(app);
+    window.SudisSpy();
     if (focus) {
       var el = document.getElementById('t-' + focus);
       if (el) { el.scrollIntoView(); return; }

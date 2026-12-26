@@ -1,15 +1,21 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-ders="web">
 <head>
-<script src="../../gate.js?v=1"></script>
+<script src="../../gate.js?v=20261226t"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#e34c26">
   <title>MBP1145 · Web Tasarımı I çalışma</title>
   <meta name="description" content="MBP1145 Web Tasarımı I: internet kavramları, HTML etiketleri, listeler, resim, bağlantılar, CSS ve tablolar; 4 deneme sınavı (29 test + 1 klasik), konu testleri ve klasik soru provası.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e34c26'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='12' font-weight='700' fill='%23fff' text-anchor='middle'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=20261116a">
-  <link rel="stylesheet" href="assets/theme.css?v=20261116a">
+<meta name="theme-color" content="#160c08">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='30' fill='%234f2a1c'/%3E%3Cg fill='none' stroke='%23fcaf91' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' transform='translate(20 20) scale(.67)'%3E%3Cpath d='M38 32 12 60l26 28M82 32l26 28-26 28M70 22 50 98'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..700&family=Reddit+Mono:wght@400..700&family=Reddit+Sans:ital,wght@0,400..700;1,400..700&display=swap">
+<link rel="stylesheet" href="../../tema.css?v=20261226t">
+<link rel="expect" href="#son" blocking="render">
+<script src="../../gecis.js?v=20261226t"></script>
+<link rel="stylesheet" href="../../ders.css?v=20261226t">
+<link rel="stylesheet" href="../../canli.css?v=20261226t">
   <script>
     (function () {
       var t = null;
@@ -17,27 +23,16 @@
       document.documentElement.setAttribute('data-theme', t || 'dark');
     })();
   </script>
-<style id="vt-slide">
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:.5s cubic-bezier(.65,0,.25,1) both vt-out-l}
-::view-transition-new(root){animation:.5s cubic-bezier(.65,0,.25,1) both vt-in-r}
-html:active-view-transition-type(back)::view-transition-old(root){animation-name:vt-out-r}
-html:active-view-transition-type(back)::view-transition-new(root){animation-name:vt-in-l}
-@keyframes vt-out-l{to{transform:translateX(-100%)}}
-@keyframes vt-in-r{from{transform:translateX(100%)}}
-@keyframes vt-out-r{to{transform:translateX(100%)}}
-@keyframes vt-in-l{from{transform:translateX(-100%)}}
-@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
-</style>
-<script id="vt-dir">
-addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var a=navigation.activation;if(!a||!a.from)return;var d=function(u){return new URL(u).pathname.replace(/index\.html$/,'').split('/').filter(Boolean).length};e.viewTransition.types.add(d(a.entry.url)<d(a.from.url)?'back':'forward')}catch(_){}});
-</script>
-<script src="../../phase.js?v=20261116a" data-scroll="tekrar"></script>
+<script src="../../phase.js?v=20261226t" data-scroll="tekrar"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#tekrar"><i></i>MBP1145<span> · Web Tasarımı I</span></a>
+      <nav class="gezin" aria-label="Sayfalar arası">
+      <a class="geri" href="../" aria-label="Önceki sayfaya dön" title="Önceki sayfa"><i></i><span>Geri</span></a>
+      <a class="ana" href="../../" aria-label="Ana sayfaya dön" title="Ana sayfa"><i></i><span>Ana sayfa</span></a>
+    </nav>
+    <a class="brand" href="#tekrar"><i></i>MBP1145<span>Web Tasarımı I</span></a>
       <nav class="courses" aria-label="Dersler"><a href="../">İngilizce</a><a href="../python/">Python</a><a href="./" class="on">Web</a></nav>
       <nav class="tabs" aria-label="Bölümler">
         <a href="#tekrar" data-tab="tekrar">Genel Tekrar</a>
@@ -51,8 +46,12 @@ addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var a=
 
   <script src="content.js?v=20261116a"></script>
   <script src="questions.js?v=20261116a"></script>
-  <script src="assets/app.js?v=20261116a"></script>
-<script src="../../kit.js?v=20261116a"></script>
-<script src="kit-init.js?v=20261116a"></script>
+  <script src="assets/app.js?v=20261226t"></script>
+<script src="../../gezin.js?v=20261226t"></script>
+<script src="../../kit.js?v=20261226t"></script>
+<script src="kit-init.js?v=20261226t"></script>
+<script src="../../pano.js?v=20261226t"></script>
+<script src="../../canli.js?v=20261226t"></script>
+<i id="son" hidden></i>
 </body>
 </html>

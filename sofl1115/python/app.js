@@ -56,8 +56,8 @@
     const [p0, p1] = page.split('/');
     document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (p0 === 'ozet' || p0 === 'notlar' ? p0 : 'home')));
     const ex = PY.exams.find(e => e.id === page);
-    if (p0 === 'yanlislar') { const wx = wrongExam(); if (wx.q.length) renderExam(wx); else app.innerHTML = '<a href="#/" class="back">← Çalışmalar</a><h1>Yanlışlarım</h1><p class="muted">Şu an yanlış listen boş. Çalışmaları çözdükçe yanlış yaptığın sorular burada birikir.</p>'; }
-    else if (p0 === 'ozet') app.innerHTML = window.PYGUIDE;
+    if (p0 === 'yanlislar') { const wx = wrongExam(); if (wx.q.length) renderExam(wx); else app.innerHTML = '<div class="test-head"><a href="#/" class="back">← Çalışmalar</a><h1>Yanlışlarım</h1></div><section class="card" style="max-width:860px;margin:0 auto">Şu an yanlış listen boş. Çalışmaları çözdükçe yanlış yaptığın sorular burada birikir.</section>'; }
+    else if (p0 === 'ozet') { app.innerHTML = Belge.sayfa(window.PYGUIDE || '', { dil: 'py' }); Belge.bagla(app); }
     else if (p0 === 'notlar') renderNotes(p1);
     else if (ex) renderExam(ex);
     else renderHome();
@@ -80,35 +80,35 @@
 
   function renderHome() {
     const nW = Object.keys(getWrong()).length;
-    app.innerHTML = `<h1>MBP1104 Python vize çalışma</h1>
-      <p class="lead">Hocanın slaytlarındaki konulardan ${PY.exams.length} çalışma. Her biri sınav formatında 10 soru: 2 test, 4 boşluk doldurma, 3 kısa kod yazma (for / while / if-else) ve 1 akış diyagramı.</p>
-      <div class="box small muted">${esc(PY.note)}</div>
-      <div class="cards">${PY.exams.map(e => {
+    app.innerHTML = Belge.kapak('MBP1104 Python vize çalışma', `Hocanın slaytlarındaki konulardan ${PY.exams.length} çalışma. Her biri sınav formatında 10 soru: 2 test, 4 boşluk doldurma, 3 kısa kod yazma (for / while / if-else) ve 1 akış diyagramı.`) + `
+      <div class="callout low">${esc(PY.note)}</div>
+      <div class="group-title">Çalışmalar</div><div class="test-grid">${PY.exams.map(e => {
         const best = store.get('best-' + e.id, null);
-        return `<a class="card" href="#/${e.id}"><h3>${esc(e.title)}</h3><p>${esc(e.desc)}</p>${best !== null ? `<div class="best">En iyi: ${fmt(best)} / 100</div>` : ''}</a>`;
-      }).join('')}<a class="card" href="#/yanlislar"><h3>Yanlışlarım</h3><p>${nW ? `${nW} soru bekliyor. Doğru cevapladıkça listeden düşer.` : 'Çalışmalarda yanlış yaptığın sorular burada birikir.'}</p></a></div>
-      <h2>Nasıl çalışılır?</h2>
-      <ul>
+        return `<a class="test-card${e.points || e.featured ? ' featured' : ''}" href="#/${e.id}"><div class="t">${esc(e.title)}</div><div class="d">${esc(e.desc)}</div>
+          <div class="meta"><span class="badge exam">${e.q.length} soru</span>${best !== null ? `<span class="badge best">En iyi: ${fmt(best)} / ${e.q.reduce((n, q) => n + (e.points || PY.points)[q.t], 0)}</span>` : ''}</div></a>`;
+      }).join('')}<a class="test-card" href="#/yanlislar"><div class="t">Yanlışlarım</div><div class="d">${nW ? `${nW} soru bekliyor. Doğru cevapladıkça listeden düşer.` : 'Çalışmalarda yanlış yaptığın sorular burada birikir.'}</div></a></div>
+      <div class="group-title">Nasıl çalışılır?</div><section class="card"><ul class="basamak">
         <li>Önce <a href="#/notlar">ders notlarını</a> (hocanın 4 PDF'i, örnek ve lab çözümleriyle) ya da tek sayfalık <a href="#/ozet">hızlı özeti</a> oku.</li>
         <li><b>Kod yazma</b> sorularında kodunu yaz, "Çalıştır ve kontrol et"e bas: kodun tarayıcıda gerçek Python ile çalıştırılır ve test girdileriyle denenir. İlk çalıştırmada Python birkaç saniyede yüklenir.</li>
         <li><b>Akış diyagramı</b> sorusunda önce kâğıda tamamını çizmeyi dene, sonra (1)(2)(3) kutularını doldur. Bitirince tam diyagram gösterilir.</li>
-        <li>"Anında kontrol" açıksa her soru cevaplandığı anda kontrol edilir; kapalıysa sonda "Bitir ve puanla".</li>
-      </ul>`;
+        <li><b>Pratik</b> modunda her soru cevaplandığı anda kontrol edilir; <b>Sınav</b> modunda sonda "Bitir ve puanla".</li>
+        <li><b>Tek tek</b> düğmesi soruları birer birer gösterir; test sorularını klavyeden <code>A</code>–<code>D</code> ile cevapla, ok tuşlarıyla gez.</li>
+      </ul></section>`;
   }
 
   // ---------- sınav ----------
   function renderExam(ex) {
     const P = PY.points;
     const st = { done: false, instant: store.get('instant', false), res: {} }; // res[i] = puan oranı 0..1 (kontrol edildiyse)
-    let html = `<a href="#/" class="back">← Çalışmalar</a><h1>${esc(ex.title)}</h1><p class="lead">${esc(ex.desc)}</p>
+    let html = `<div class="test-head"><a href="#/" class="back">← Çalışmalar</a><h1>${esc(ex.title)}</h1><p class="lead">${esc(ex.desc)}</p>
+      <div class="info"><div class="seg"><button type="button" data-mod="1">Pratik</button><button type="button" data-mod="">Sınav</button></div><span id="modacik"></span></div></div>
       <div id="result"></div>`;
     ex.q.forEach((q, i) => {
-      html += `<div class="pq" id="pq${i}"><div class="pqh"><b>Soru ${i + 1}</b><span class="muted small">${TYPE[q.t]} · ${P[q.t]} puan</span></div>
-        <p>${md(q.q)}</p>${body(q, i)}<div class="fb" hidden></div></div>`;
+      html += `<div class="q" id="pq${i}"><div class="q-top"><span class="qn">${i + 1}.</span><span class="badge exam">${TYPE[q.t]}</span><span class="badge">${P[q.t]} puan</span></div>
+        <div class="q-text">${md(q.q)}</div>${body(q, i)}<div class="fb exp" hidden></div></div>`;
     });
-    html += `<div class="progress" id="prog"><span><span class="done" id="cnt"></span> cevaplandı</span><div class="pg"><i id="progi"></i></div>
-      <label><input type="checkbox" id="instant"${st.instant ? ' checked' : ''}> <span>Anında kontrol</span></label>
-      <button class="btn" id="reset">Baştan</button><button class="btn main" id="finish">Bitir ve puanla</button></div>`;
+    html += `<div class="progress" id="prog"><span><span class="done" id="cnt"></span> cevaplandı</span><span class="grow"></span>
+      <button type="button" class="btn ghost" id="reset">Baştan</button><button type="button" class="btn" id="finish">Bitir ve puanla</button></div>`;
     app.innerHTML = html;
 
     // olaylar
@@ -139,18 +139,23 @@
         el.querySelector('.showsol').addEventListener('click', () => { el.querySelector('.sol').hidden = false; });
       }
     });
-    document.getElementById('instant').addEventListener('change', e => {
-      st.instant = e.target.checked; store.set('instant', st.instant); syncChk();
-    });
+    app.querySelectorAll('[data-mod]').forEach(b => b.addEventListener('click', () => {
+      if (st.done) return;
+      st.instant = !!b.dataset.mod; store.set('instant', st.instant); syncChk();
+    }));
     document.getElementById('finish').addEventListener('click', finish);
-    document.getElementById('reset').addEventListener('click', () => { renderExam(ex); });
+    document.getElementById('reset').addEventListener('click', () => { renderExam(ex); window.scrollTo(0, 0); });
     syncChk(); count();
 
-    function syncChk() { app.querySelectorAll('.chk').forEach(b => b.hidden = !st.instant); }
+    function syncChk() {
+      app.classList.toggle('sinav', !st.instant);
+      app.querySelectorAll('.chk').forEach(b => { b.parentNode.hidden = !st.instant; });
+      app.querySelectorAll('[data-mod]').forEach(b => b.classList.toggle('on', !!b.dataset.mod === st.instant));
+      document.getElementById('modacik').textContent = st.instant ? 'her cevap hemen kontrol edilir' : 'cevaplar sonda puanlanır';
+    }
     function count() {
       const n = ex.q.filter((q, i) => document.getElementById('pq' + i).dataset.touched || st.res[i] !== undefined).length;
       document.getElementById('cnt').textContent = `${n} / ${ex.q.length}`;
-      document.getElementById('progi').style.width = (100 * n / ex.q.length) + '%';
     }
 
     async function grade(i) {
@@ -167,14 +172,14 @@
       } else if (q.t === 'fill') {
         const inp = el.querySelector('input.blank'), v = norm(inp.value);
         ratio = q.ans.some(a => norm(a) === v) ? 1 : 0;
-        inp.classList.add(ratio ? 'right' : 'wrong'); inp.disabled = true;
+        inp.classList.add(ratio ? 'ok' : 'bad'); inp.disabled = true;
         msg = ratio ? '' : `${v ? 'Yanlış.' : 'Boş bıraktın.'} Doğru cevap: <code>${esc(q.ans[0])}</code>${q.ans.length > 1 ? ` (ya da ${q.ans.slice(1).map(a => `<code>${esc(a)}</code>`).join(', ')})` : ''}.`;
       } else if (q.t === 'flow') {
         let ok = 0;
         el.querySelectorAll('input.blank').forEach((inp, k) => {
           const good = q.blanks[k].includes(norm(inp.value));
           if (good) ok++;
-          inp.classList.add(good ? 'right' : 'wrong'); inp.disabled = true;
+          inp.classList.add(good ? 'ok' : 'bad'); inp.disabled = true;
         });
         ratio = ok / q.blanks.length;
         el.querySelector('.full').hidden = false;
@@ -184,7 +189,7 @@
         const box = el.querySelector('.tests');
         if (!code.trim()) { ratio = 0; msg = 'Kod yazmadın.'; box.innerHTML = ''; }
         else {
-          box.innerHTML = '<p class="muted small">Python yükleniyor ve kodun çalıştırılıyor…</p>';
+          box.innerHTML = '<p class="hint">Python yükleniyor ve kodun çalıştırılıyor…</p>';
           try {
             const rows = []; let pass = 0;
             for (const t of q.tests) {
@@ -196,7 +201,7 @@
                 <td>${c === 'ok' ? '✓' : c === 'loose' ? '✓*' : '✗'}</td></tr>`);
             }
             ratio = pass / q.tests.length;
-            box.innerHTML = `<table class="tt"><tr><th>Girdi</th><th>Beklenen</th><th>Senin çıktın</th><th></th></tr>${rows.join('')}</table>
+            box.innerHTML = `<div class="tbl-wrap"><table class="tt"><tr><th>Girdi</th><th>Beklenen</th><th>Senin çıktın</th><th></th></tr>${rows.join('')}</table></div>
               ${rows.some(r => r.includes('✓*')) ? '<p class="muted small">✓* = değer doğru ama fazladan yazı var (ör. "Toplam: 7"); burada doğru sayıldı.</p>' : ''}`;
             msg = `${pass} / ${q.tests.length} test geçti.`;
           } catch (err) {
@@ -210,10 +215,11 @@
       if (!/^(Boş bıraktın|Kod yazmadın|Kontrol edilemedi)/.test(msg) && !(q.t === 'flow' && ![...el.querySelectorAll('input.blank')].some(x => x.value.trim())))
         logWrong(q._wid || (ex.id + ':' + i), ratio === 1);
       fb.hidden = false;
-      fb.className = 'fb ' + (ratio === 1 ? 'ok' : 'no');
-      fb.innerHTML = `<strong>${ratio === 1 ? 'Doğru.' : ''}</strong> ${msg} ${md(q.exp)}`;
+      el.classList.toggle('is-ok', ratio === 1); el.classList.toggle('is-part', ratio > 0 && ratio < 1); el.classList.toggle('is-bad', ratio === 0);
+      fb.innerHTML = `<div class="ans ${ratio === 1 ? 'ok' : 'bad'}">${ratio === 1 ? 'Doğru. ' : ''}${msg}</div>${md(q.exp)}`;
       if (q.t === 'code' && ratio < 1) el.querySelector('.sol').hidden = false;
       count();
+      if (!st.done) document.dispatchEvent(new Event('change')); // soru haritası yenilensin (kod sorusu geç biter)
       return ratio;
     }
 
@@ -227,9 +233,11 @@
       const max = t => ex.q.filter(q => q.t === t).length * P[t];
       const prev = store.get('best-' + ex.id, null);
       if (prev === null || total > prev) store.set('best-' + ex.id, total);
-      document.getElementById('result').innerHTML = `<div class="result"><div class="big">${fmt(total)} / 100</div>
-        <table>${['mc', 'fill', 'code', 'flow'].map(t => `<tr><td>${TYPE[t]}</td><td><b>${fmt(by[t] || 0)}</b> / ${max(t)}</td></tr>`).join('')}</table>
-        <p class="small">Yanlışların altında açıklama ve doğru cevap var. Akış diyagramında her kutu ayrı puanlandı.</p></div>`;
+      const tam = ex.q.reduce((n, q) => n + P[q.t], 0);
+      document.getElementById('result').innerHTML = `<div class="result"><div class="score">${fmt(total)} <small>/ ${tam}</small></div>
+        <div class="rows">${['mc', 'fill', 'code', 'flow'].filter(max).map(t => `<div class="row"><span>${TYPE[t]}</span><span class="bar"><span style="width:${100 * (by[t] || 0) / max(t)}%"></span></span><span class="v">${fmt(by[t] || 0)} / ${max(t)}</span></div>`).join('')}</div>
+        <p>Yanlışların altında açıklama ve doğru cevap var.${ex.q.some(q => q.t === 'flow') ? ' Akış diyagramında her kutu ayrı puanlandı.' : ''}</p>
+        <div class="actions"><a class="btn ghost" href="#/">Çalışmalara dön</a></div></div>`;
       btn.textContent = 'Puanlandı';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -239,37 +247,40 @@
   function renderNotes(id) {
     const N = window.PYNOTES || [];
     const n = N.find(x => x.id === id) || N[0];
-    app.innerHTML = `<h1>Ders notları</h1>
-      <p class="lead">Hocanın PDF'lerinin konu konu özeti. Örnek kodlar çalıştırılıp çıktıları eklendi; slaytlardaki yazım hataları düzeltilip not düşüldü.</p>
-      <div class="chips notetabs">${N.map(x => `<a href="#/notlar/${x.id}" class="${x.id === n.id ? 'on' : ''}">${esc(x.title)}</a>`).join('')}</div>
-      <div class="notehead"><h1>${esc(n.title)}</h1>${n.pdf ? `<a class="btn small" href="${n.pdf}" target="_blank" rel="noopener">Orijinal PDF'i aç</a>` : ''}</div>
-      <div class="note">${n.html}</div>
-      <div class="actions">${(() => { const i = N.indexOf(n); return (i > 0 ? `<a class="btn" href="#/notlar/${N[i - 1].id}">← ${esc(N[i - 1].title)}</a>` : '') + (i < N.length - 1 ? `<a class="btn main" href="#/notlar/${N[i + 1].id}">${esc(N[i + 1].title)} →</a>` : `<a class="btn main" href="#/">Çalışmalara geç →</a>`); })()}</div>`;
+    const i = N.indexOf(n), git = k => `<a class="btn${k > i ? '' : ' ghost'}" href="#/notlar/${N[k].id}">${k < i ? '← ' : ''}${esc(N[k].title)}${k > i ? ' →' : ''}</a>`;
+    app.innerHTML = Belge.sayfa(n.html, {
+      dil: 'py', baslik: esc(n.title), listeAdi: 'Ders notları',
+      aciklama: 'Hocanın PDF\'inin konu konu özeti. Örnek kodlar çalıştırılıp çıktıları eklendi; slaytlardaki yazım hataları düzeltilip not düşüldü.',
+      liste: N.map(x => ({ ad: esc(x.title), href: '#/notlar/' + x.id, acik: x.id === n.id })),
+      ek: n.pdf ? `<a class="btn" href="${n.pdf}" target="_blank" rel="noopener">Orijinal PDF'i aç</a>` : '',
+      alt: `<div class="sayfalar">${i > 0 ? git(i - 1) : ''}${i < N.length - 1 ? git(i + 1) : '<a class="btn" href="#/">Çalışmalara geç →</a>'}</div>`
+    });
+    Belge.bagla(app);
   }
 
   function md(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
 
   function body(q, i) {
     if (q.t === 'mc') {
-      return (q.code ? `<pre class="code">${esc(q.code)}</pre>` : '') +
-        `<div class="opts col">${q.opts.map((o, k) => `<button class="opt" data-i="${k}"><b>${LET[k]}</b>${esc(o)}</button>`).join('')}</div>`;
+      return (q.code ? Belge.kod(q.code) : '') +
+        `<ul class="opts">${q.opts.map((o, k) => `<li><button type="button" class="opt" data-i="${k}"><span class="L">${LET[k]}</span><span>${esc(o)}</span></button></li>`).join('')}</ul>`;
     }
     if (q.t === 'fill') {
       const [a, b] = q.code.split('____');
-      return `<pre class="code">${esc(a)}<input class="blank" size="7" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="boşluk">${esc(b)}</pre>
-        ${q.inp ? `<p class="muted small">Örnek girdi: ${esc(q.inp.join(', '))}</p>` : ''}<button class="btn small chk">Kontrol et</button>`;
+      return `<div class="codeblock"><pre class="code">${Belge.py(a)}<input class="blank" style="width:12ch" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="boşluk">${Belge.py(b)}</pre></div>
+        ${q.inp ? `<p class="hint">Örnek girdi: ${esc(q.inp.join(', '))}</p>` : ''}<div class="q-actions"><button type="button" class="btn chk">Kontrol et</button></div>`;
     }
     if (q.t === 'code') {
-      return `<textarea class="codebox" rows="6" spellcheck="false" autocapitalize="off" placeholder="# kodunu buraya yaz (Tab = 4 boşluk)"></textarea>
-        <div class="row"><button class="btn small main run">▶ Çalıştır ve kontrol et</button><button class="btn small showsol">Çözümü göster</button></div>
+      return `<textarea class="open-in codebox" rows="6" spellcheck="false" autocapitalize="off" placeholder="# kodunu buraya yaz (Tab = 4 boşluk)"></textarea>
+        <div class="q-actions"><button type="button" class="btn run">▶ Çalıştır ve kontrol et</button><button type="button" class="btn ghost showsol">Çözümü göster</button></div>
         <div class="tests"></div>
-        <div class="sol" hidden><div class="muted small">Örnek çözüm:</div><pre class="code">${esc(q.sol)}</pre></div>`;
+        <div class="sol" hidden><span class="hint">Örnek çözüm</span>${Belge.kod(q.sol)}</div>`;
     }
     if (q.t === 'flow') {
       return `<div class="flowwrap">${q.svg}</div>
         <div class="blanks">${q.labels.map((l, k) => `<label><span>(${k + 1}) ${esc(l)}</span><input class="blank" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`).join('')}</div>
-        <p class="muted small">Boşlukları kutunun içine yazılacak şekilde yaz (ör. <code>x=x+1</code>). Boşluk ve büyük/küçük harf önemli değil.</p>
-        <button class="btn small chk">Kontrol et</button>
+        <p class="hint">Boşlukları kutunun içine yazılacak şekilde yaz (ör. <code>x=x+1</code>). Boşluk ve büyük/küçük harf önemli değil.</p>
+        <div class="q-actions"><button type="button" class="btn chk">Kontrol et</button></div>
         <details class="full" hidden open><summary>Tam akış diyagramı</summary><div class="flowwrap">${q.svgFull}</div></details>`;
     }
     return '';

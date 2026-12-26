@@ -1,7 +1,6 @@
 (function () {
   var B = StudyKit.blocks;
   StudyKit.init({
-    fabBottom: '84px', fabSide: 'right',
     speak: [
       { sel: '.fc-front .fc-w, .fc-back .fc-w', lang: 'de-DE' },
       { sel: '.fc-sub', lang: 'de-DE' },

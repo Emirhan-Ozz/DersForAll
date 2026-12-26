@@ -1,33 +1,32 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-ders="sofl1115">
 <head>
-<script src="../gate.js?v=1"></script>
+<script src="../gate.js?v=20261226t"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SoFL 1115 · Vize Çalışma</title>
-<link rel="stylesheet" href="assets/style.css?v=20261113j">
-<style id="vt-slide">
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:.5s cubic-bezier(.65,0,.25,1) both vt-out-l}
-::view-transition-new(root){animation:.5s cubic-bezier(.65,0,.25,1) both vt-in-r}
-html:active-view-transition-type(back)::view-transition-old(root){animation-name:vt-out-r}
-html:active-view-transition-type(back)::view-transition-new(root){animation-name:vt-in-l}
-@keyframes vt-out-l{to{transform:translateX(-100%)}}
-@keyframes vt-in-r{from{transform:translateX(100%)}}
-@keyframes vt-out-r{to{transform:translateX(100%)}}
-@keyframes vt-in-l{from{transform:translateX(-100%)}}
-@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
-</style>
-<script id="vt-dir">
-addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var a=navigation.activation;if(!a||!a.from)return;var d=function(u){return new URL(u).pathname.replace(/index\.html$/,'').split('/').filter(Boolean).length};e.viewTransition.types.add(d(a.entry.url)<d(a.from.url)?'back':'forward')}catch(_){}});
-</script>
-<script src="../phase.js?v=1"></script>
+<meta name="theme-color" content="#061116">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='30' fill='%23073b4d'/%3E%3Cg fill='none' stroke='%237ad1f7' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' transform='translate(20 20) scale(.67)'%3E%3Cpath d='M22 18h76a10 10 0 0 1 10 10v40a10 10 0 0 1-10 10H57l-23 22V78H22a10 10 0 0 1-10-10V28a10 10 0 0 1 10-10zM32 40h56M32 57h34'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..700&family=Reddit+Mono:wght@400..700&family=Reddit+Sans:ital,wght@0,400..700;1,400..700&display=swap">
+<link rel="stylesheet" href="../tema.css?v=20261226t">
+<link rel="expect" href="#son" blocking="render">
+<script src="../gecis.js?v=20261226t"></script>
+<link rel="stylesheet" href="../ders.css?v=20261226t">
+<link rel="stylesheet" href="../canli.css?v=20261226t">
+<link rel="stylesheet" href="assets/style.css?v=20261226t">
+<script src="../phase.js?v=20261226t"></script>
 <script>(function(){var t=null;try{t=localStorage.getItem('sofl-theme');}catch(e){}document.documentElement.setAttribute('data-theme',t||'dark');})();</script>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="#/"><i></i>SoFL 1115<span> · İngilizce A1</span></a>
+    <nav class="gezin" aria-label="Sayfalar arası">
+      <a class="geri" href="../" aria-label="Önceki sayfaya dön" title="Önceki sayfa"><i></i><span>Geri</span></a>
+      <a class="ana" href="../" aria-label="Ana sayfaya dön" title="Ana sayfa"><i></i><span>Ana sayfa</span></a>
+    </nav>
+    <a class="brand" href="#/"><i></i>SoFL 1115<span>İngilizce A1</span></a>
     <nav class="courses" aria-label="Dersler"><a href="./" class="on">İngilizce</a><a href="python/">Python</a><a href="web/">Web</a></nav>
     <nav class="tabs" aria-label="Bölümler">
       <a href="#/" data-nav="home">Testler</a>
@@ -43,9 +42,14 @@ addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var a=
 <footer class="foot">Listening 30 · Reading 50 · Writing 20 · Süre 60 dk</footer>
 <script src="assets/data.js?v=a81e7241"></script>
 <script src="assets/guide.js?v=bf492352"></script>
-<script src="assets/app.js?v=20261113d"></script>
-<script src="../kit.js?v=20261113h"></script>
-<script src="kit-init.js?v=20261111k"></script>
+<script src="assets/belge.js?v=20261226t"></script>
+<script src="assets/app.js?v=20261226t"></script>
+<script src="../gezin.js?v=20261226t"></script>
+<script src="../kit.js?v=20261226t"></script>
+<script src="kit-init.js?v=20261226t"></script>
 <script>(function(){var b=document.getElementById('themeBtn');if(!b)return;b.onclick=function(){var r=document.documentElement,t=r.getAttribute('data-theme')==='light'?'dark':'light';r.setAttribute('data-theme',t);try{localStorage.setItem('sofl-theme',t);}catch(e){}};})();</script>
+<script src="../pano.js?v=20261226t"></script>
+<script src="../canli.js?v=20261226t"></script>
+<i id="son" hidden></i>
 </body>
 </html>

@@ -1,0 +1,192 @@
+/* DersDolabı · tema: renkler, yazı tipleri ve site motifleri. Tasarım EncoristDers ile ortaktır.
+   Ana sayfa ve bütün alt siteler bunu kullanır.
+
+   Bir siteye renk vermek için tek sayı yeter: --h (renk tonu, 0–360). Zemin, kart, çizgi, vurgu
+   hepsi ondan türetilir; açık/koyu temada parlaklıkları aşağıdaki sayılar belirler.
+   Yeni site: aşağıdaki listeye [data-ders="kod"] satırı ekle, sayfada <html data-ders="kod"> yaz.
+   Aynı kişinin siteleri aynı tonu, ayrı motifi kullanır. */
+
+:root {
+  --h: 262; --h2: 80;
+  --k: 1; /* zemin doygunluğu çarpanı: koyu temada ağır kaçan tonlar için düşür */
+  color-scheme: light;
+  --l-bg: .972;   --c-bg: .014;
+  --l-sf: .998;   --c-sf: .003;
+  --l-sf2: .945;  --c-sf2: .022;
+  --l-bd: .885;   --c-bd: .026;
+  --l-tx: .24;    --c-tx: .035;
+  --l-mt: .465;    --c-mt: .040;
+  --l-ac: .448;   --c-ac: .165;
+  --l-as: .915;   --c-as: .060;
+  --l-cv: .885;   --c-cv: .085;
+  --l-oa: .99;   --c-oa: .006;
+  --l-st: .455;   --c-st: .135;
+  --l-ss: .93;   --c-ss: .050;
+  --l-cd: .27;    --l-co: .31;
+  --golge: 0 1px 2px oklch(.3 .03 var(--h) / .07), 0 6px 20px oklch(.3 .03 var(--h) / .05);
+  --golge-ust: 0 2px 6px oklch(.3 .03 var(--h) / .10), 0 16px 40px oklch(.3 .03 var(--h) / .14);
+  --font: "Reddit Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Gabarito", "Reddit Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Reddit Mono", "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --l-bg: .168;   --c-bg: .020;
+    --l-sf: .214;   --c-sf: .024;
+    --l-sf2: .262;  --c-sf2: .030;
+    --l-bd: .335;   --c-bd: .034;
+    --l-tx: .945;   --c-tx: .012;
+    --l-mt: .745;   --c-mt: .030;
+    --l-ac: .815;   --c-ac: .130;
+    --l-as: .315;   --c-as: .068;
+    --l-cv: .272;   --c-cv: .072;
+    --l-oa: .190;   --c-oa: .045;
+    --l-st: .800;   --c-st: .135;
+    --l-ss: .300;   --c-ss: .060;
+    --l-cd: .185;   --l-co: .225;
+    --golge: inset 0 1px 0 oklch(1 0 0 / .045);
+    --golge-ust: inset 0 1px 0 oklch(1 0 0 / .07), 0 18px 48px oklch(.08 .02 var(--h) / .55);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --l-bg: .168;   --c-bg: .020;
+  --l-sf: .214;   --c-sf: .024;
+  --l-sf2: .262;  --c-sf2: .030;
+  --l-bd: .335;   --c-bd: .034;
+  --l-tx: .945;   --c-tx: .012;
+  --l-mt: .745;   --c-mt: .030;
+  --l-ac: .815;   --c-ac: .130;
+  --l-as: .315;   --c-as: .068;
+  --l-cv: .272;   --c-cv: .072;
+  --l-oa: .190;   --c-oa: .045;
+  --l-st: .800;   --c-st: .135;
+  --l-ss: .300;   --c-ss: .060;
+  --l-cd: .185;   --l-co: .225;
+  --golge: inset 0 1px 0 oklch(1 0 0 / .045);
+  --golge-ust: inset 0 1px 0 oklch(1 0 0 / .07), 0 18px 48px oklch(.08 .02 var(--h) / .55);
+}
+
+/* Türetilen renkler. [data-ders] taşıyan her öğe kendi tonunda yeniden hesaplar. */
+:root, [data-ders] {
+  --bg: oklch(var(--l-bg) calc(var(--c-bg) * var(--k)) var(--h));
+  --surface: oklch(var(--l-sf) calc(var(--c-sf) * var(--k)) var(--h));
+  --surface-2: oklch(var(--l-sf2) calc(var(--c-sf2) * var(--k)) var(--h));
+  --border: oklch(var(--l-bd) calc(var(--c-bd) * var(--k)) var(--h));
+  --text: oklch(var(--l-tx) var(--c-tx) var(--h));
+  --muted: oklch(var(--l-mt) var(--c-mt) var(--h));
+  --accent: oklch(var(--l-ac) var(--c-ac) var(--h));
+  --accent-soft: oklch(var(--l-as) calc(var(--c-as) * var(--k)) var(--h));
+  --on-accent: oklch(var(--l-oa) var(--c-oa) var(--h));
+  --kapak: oklch(var(--l-cv) calc(var(--c-cv) * var(--k)) var(--h));
+  --kapak-2: oklch(var(--l-cv) calc(var(--c-cv) * .8 * var(--k)) calc(var(--h) + var(--kay, 34))); /* kapağın uzak köşesi: komşu ton */
+  --pano-zemin: color-mix(in oklab, var(--accent) 34%, var(--kapak));
+  --rose: oklch(var(--l-ac) var(--c-ac) var(--h2));
+  --rose-soft: oklch(var(--l-as) var(--c-as) var(--h2));
+  --ok: oklch(var(--l-st) var(--c-st) 155);
+  --ok-soft: oklch(var(--l-ss) var(--c-ss) 155);
+  --bad: oklch(var(--l-st) var(--c-st) 20);
+  --bad-soft: oklch(var(--l-ss) var(--c-ss) 20);
+  --warn: oklch(var(--l-st) var(--c-st) 78);
+  --warn-soft: oklch(var(--l-ss) var(--c-ss) 78);
+  --code-bg: oklch(var(--l-cd) .016 var(--h));
+  --code-out: oklch(var(--l-co) .018 var(--h));
+  --code-text: oklch(.92 .010 var(--h));
+  --shadow: var(--golge);
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: radial-gradient(90rem 46rem at 78% -14rem, color-mix(in oklab, var(--kapak) 78%, transparent), transparent 72%) no-repeat, var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; }
+::selection { background: color-mix(in oklab, var(--accent) 32%, transparent); }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* Motif: tek renkli çizim, rengini background'dan alır */
+.motif { display: block; background: var(--accent); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }
+
+/* ---------- Siteler: renk tonu + ikinci ton + motif ---------- */
+:root { --art: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><path d='M24 20h58a12 12 0 0 1 12 12v72H36a12 12 0 0 1-12-12zM24 92a12 12 0 0 1 12-12h58M44 40h30M44 56h18'/></g></svg>"); }
+[data-ders="enesders"] { --h: 262; --h2: 150; --art: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><path fill='%23000' stroke='none' fill-opacity='.4' d='M60 68C28 68 20 46 20 28c26 0 40 14 40 40z'/><path d='M60 106V56M60 68C28 68 20 46 20 28c26 0 40 14 40 40zM60 56c0-24 14-40 42-40 0 26-14 40-42 40zM30 106h60'/></g></svg>"); }
+[data-ders="enes2"] { --h: 262; --h2: 150; --art: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><path fill='%23000' stroke='none' d='M60 4c12 12 12 24 0 36-12-12-12-24 0-36z'/><path d='M60 116V40M60 66c0-18 14-28 34-28 0 18-14 28-34 28zM60 66c0-18-14-28-34-28 0 18 14 28 34 28zM60 98c0-18 14-28 34-28 0 18-14 28-34 28zM60 98c0-18-14-28-34-28 0 18 14 28 34 28z'/></g></svg>"); }
+[data-ders="sofl1115"] { --h: 228; --h2: 50; --art: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><path d='M22 18h76a10 10 0 0 1 10 10v40a10 10 0 0 1-10 10H57l-23 22V78H22a10 10 0 0 1-10-10V28a10 10 0 0 1 10-10zM32 40h56M32 57h34'/></g></svg>"); }
+[data-ders="sofl2"] { --h: 228; --h2: 50; --art: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><rect fill='%23000' stroke='none' fill-opacity='.4' x='12' y='64' width='24' height='40' rx='10'/><rect fill='%23000' stroke='none' fill-opacity='.4' x='84' y='64' width='24' height='40' rx='10'/><path d='M20 66v-8a40 40 0 0 1 80 0v8'/><rect x='12' y='64' width='24' height='40' rx='10'/><rect x='84' y='64' width='24' height='40' rx='10'/><path d='M50 78v14M60 68v34M70 78v14'/></g></svg>"); }
+[data-ders="sofl-py"] { --h: 205; --h2: 80; --art: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><g fill='%23000' stroke='none'><rect x='12' y='13' width='58' height='11' rx='5.5'/><rect x='32' y='34' width='50' height='11' rx='5.5' fill-opacity='.5'/><rect x='52' y='55' width='56' height='11' rx='5.5'/><rect x='52' y='76' width='36' height='11' rx='5.5' fill-opacity='.5'/><rect x='32' y='97' width='44' height='11' rx='5.5'/></g></g></svg>"); }
+[data-ders="web"] { --h: 42; --h2: 250; --art: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><path d='M38 32 12 60l26 28M82 32l26 28-26 28M70 22 50 98'/></g></svg>"); }
+[data-ders="sudis"] { --h: 268; --h2: 60; --art: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><path fill='%23000' stroke='none' fill-opacity='.4' d='M60 34c12-12 30-14 48-12v72c-18-2-36 0-48 12z'/><path d='M60 34C48 22 30 20 12 22v72c18-2 36 0 48 12 12-12 30-14 48-12V22c-18-2-36 0-48 12zM60 34v72M26 44c8 0 14 1 20 4M26 62c8 0 14 1 20 4'/></g></svg>"); }
+[data-ders="sudis2"] { --h: 268; --h2: 60; --art: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><circle fill='%23000' stroke='none' fill-opacity='.4' cx='72' cy='62' r='27'/><path stroke-opacity='.65' d='M12 20h80M12 40h26M12 60h20M12 80h26M12 100h52'/><circle cx='72' cy='62' r='27'/><path stroke-width='8' d='M92 82l18 20'/></g></svg>"); }
+[data-ders="starter-python"] { --h: 326; --h2: 25; --k: 0.9; --art: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><rect x='10' y='16' width='100' height='88' rx='13'/><path stroke-opacity='.55' d='M10 38h100'/><path stroke-width='7' d='M30 56l16 14-16 14M58 86h28'/></g></svg>"); }
+[data-ders="mbp193"] { --h: 184; --h2: 78; --k: 0.9; --art: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><rect x='38' y='6' width='44' height='18' rx='9' fill='%23000' stroke='none' fill-opacity='.5'/><path d='M60 24v12l32 24-32 24-32-24 32-24M60 84v24M92 60h16v48M28 60H12v48'/></g></svg>"); }
+[data-ders="muzik"] { --h: 290; --h2: 85; --art: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><ellipse cx='30' cy='90' rx='16' ry='12' fill='%23000' stroke='none'/><ellipse cx='84' cy='78' rx='16' ry='12' fill='%23000' stroke='none'/><path stroke-width='6' d='M44 88V30l54-14v60M44 48l54-14'/></g></svg>"); }
+[data-ders="piano"] { --h: 80; --h2: 20; --k: 0.85; --art: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><rect x='10' y='18' width='100' height='84' rx='9'/><path d='M35 70v32M60 70v32M85 70v32'/><path fill='%23000' stroke='none' d='M27 18h16v46a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4zM52 18h16v46a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4zM77 18h16v46a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z'/></g></svg>"); }
+
+/* ---------- Sude'nin renkleri: zemin #FBFDD8, vurgu #051F75 (ton hesabı yerine kendi seçtiği iki renk) ----------
+   Açık temada krem zemin üstünde lacivert; koyu temada aynı iki renk yer değiştirir (siyah zemin yok). */
+[data-ders="sudis"], [data-ders="sudis2"] {
+  --bg: #fbfdd8; --surface: #fffff5; --surface-2: #f1f4c3; --border: #dadea9;
+  --text: #0e1a48; --muted: #4a547c; --accent: #051f75; --on-accent: #fbfdd8; --accent-soft: #dde4f8;
+  --kapak: #e5eafa; --kapak-2: #f4f7b8; --rose: #9a4a00; --rose-soft: #ffe9c9;
+}
+:root[data-theme="dark"][data-ders^="sudis"], :root[data-theme="dark"] [data-ders^="sudis"] {
+  --bg: #04185c; --surface: #0a2475; --surface-2: #16318a; --border: #2d489f;
+  --text: #f8fae6; --muted: #bcc6ea; --accent: #fbfdd8; --on-accent: #051f75; --accent-soft: #274199;
+  --kapak: #051f75; --kapak-2: #24409f; --rose: #ffc98a; --rose-soft: #5a3a2c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-ders^="sudis"], :root:not([data-theme="light"]) [data-ders^="sudis"] {
+    --bg: #04185c; --surface: #0a2475; --surface-2: #16318a; --border: #2d489f;
+    --text: #f8fae6; --muted: #bcc6ea; --accent: #fbfdd8; --on-accent: #051f75; --accent-soft: #274199;
+    --kapak: #051f75; --kapak-2: #24409f; --rose: #ffc98a; --rose-soft: #5a3a2c;
+  }
+}
+
+/* ---------- Geri ve Ana sayfa düğmeleri (bütün sayfalar, davranışı gezin.js'te) ---------- */
+.gezin { flex: none; display: flex; gap: 6px; }
+.gezin a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 13px 0 10px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: 500 .93rem/1 var(--font);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.gezin a[hidden] { display: none; }
+.gezin a:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+.gezin i { flex: none; width: 19px; height: 19px; background: currentColor; -webkit-mask: var(--ik) center / contain no-repeat; mask: var(--ik) center / contain no-repeat; }
+.gezin .geri { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 6l-6 6 6 6'/%3E%3C/svg%3E"); }
+.gezin .ana { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5 9.5V20h5v-6h4v6h5V9.5'/%3E%3C/svg%3E"); }
+@media print { .gezin { display: none; } }
+
+/* ---------- Nokta pano (pano.js) ---------- */
+.pano-tuval { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.pano-fx { position: fixed; inset: 0; z-index: 90; width: 100%; height: 100%; pointer-events: none; }
+
+/* ---------- Sayfalar arası geçiş (gecis.js) ---------- */
+/* geçişin ortasında arkadan beyaz sızmasın */
+::view-transition { background: var(--bg); }
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: .2s ease-in both gecis-cik; }
+::view-transition-new(root) { animation: .34s cubic-bezier(.16, 1, .3, 1) .06s both gecis-gir; }
+::view-transition-group(kapak) { animation-duration: .5s; animation-timing-function: cubic-bezier(.22, 1, .3, 1); overflow: clip; border-radius: 28px; z-index: 2; }
+::view-transition-old(kapak), ::view-transition-new(kapak) { height: 100%; width: 100%; object-fit: cover; object-position: left center; animation-duration: .32s; }
+::view-transition { pointer-events: none; }
+@keyframes gecis-cik { to { opacity: 0; } }
+@keyframes gecis-gir { from { opacity: 0; transform: translateY(14px); } }
+
+/* Tema değişimi: düğmeden yayılan daire (canli.js --tx, --ty, --tr verir) */
+html:active-view-transition-type(tema)::view-transition-old(root) { animation: none; z-index: 0; }
+html:active-view-transition-type(tema)::view-transition-new(root) { animation: .55s cubic-bezier(.4, 0, .2, 1) both tema-ac; z-index: 1; }
+@keyframes tema-ac { from { clip-path: circle(0 at var(--tx, 100%) var(--ty, 0)); } to { clip-path: circle(var(--tr, 150vmax) at var(--tx, 100%) var(--ty, 0)); } }
+
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

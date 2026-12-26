@@ -4,7 +4,8 @@
 
 window.SITE = {
   storeKey: 'sudis-okundu',
-  greeting: 'Hoşgeldin güzelim, ne çalışmak istersin? :3'
+  greeting: 'Hoşgeldin güzelim, ne çalışmak istersin? :3',
+  lead: 'Ders özetleri, klasik soru alıştırmaları, Almanca kitap özeti ve sözlük bir arada.'
 };
 
 window.SUBJECTS = [

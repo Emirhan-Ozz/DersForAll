@@ -37,26 +37,31 @@
     return res;
   }
 
+  /* renkler ve yazı tipleri tema.css'ten */
   var CSS = '' +
-    '.kz-info{background:var(--accent-soft);border-radius:var(--radius);padding:12px 16px;margin:0 0 18px;line-height:1.55}' +
-    '.kz-filt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.kz-filt button{font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;border-radius:999px;padding:6px 13px;border:1px solid var(--border);background:var(--surface);color:var(--text)}' +
-    '.kz-filt button.on{background:var(--accent);border-color:var(--accent);color:#fff}' +
-    '.kz-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:22px}' +
-    '.kz-card{display:block;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}' +
-    '.kz-card:hover{border-color:var(--accent);transform:translateY(-2px)}.kz-card h3{margin:0 0 4px;font-size:.98rem}.kz-card .m{font-size:.82rem;color:var(--muted)}.kz-card .m b{color:var(--ok)}' +
-    '.kz-tag{display:inline-block;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent);margin-bottom:6px}' +
-    '.kz-q{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin:0 0 18px;line-height:1.6;box-shadow:var(--shadow)}' +
-    '.kz-q h2{margin:0 0 6px;font-size:1.08rem}.kz-q .soru{margin:4px 0 10px}.kz-q code{font:.86em var(--mono);background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:0 4px}' +
-    '.kz-q textarea{width:100%;min-height:15em;resize:vertical;font:15.5px/1.55 var(--mono);padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--code-bg);color:var(--code-text);tab-size:4}' +
-    '.kz-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}.kz-bar button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;padding:7px 14px;border:1px solid var(--border);background:var(--surface);color:var(--text)}' +
-    '.kz-bar button.pri{background:var(--accent);border-color:var(--accent);color:#fff}' +
-    '.kz-score{font-weight:800;padding:5px 12px;border-radius:8px}.kz-score.hi{background:var(--ok-soft);color:var(--ok)}.kz-score.mid{background:var(--warn-soft);color:var(--warn)}.kz-score.lo{background:var(--bad-soft);color:var(--bad)}' +
-    '.kz-res{margin-top:10px;display:grid;gap:4px}.kz-res div{font-size:.9rem;padding:4px 10px;border-radius:6px}.kz-res .h{background:var(--ok-soft)}.kz-res .x{background:var(--bad-soft)}' +
-    '.kz-res .h::before{content:"✓ ";color:var(--ok);font-weight:800}.kz-res .x::before{content:"✗ ";color:var(--bad);font-weight:800}.kz-res small{color:var(--muted)}.kz-res .g{opacity:.85}' +
-    '.kz-model{margin-top:12px;border-top:1px dashed var(--border);padding-top:10px}.kz-model h4{margin:6px 0;font-size:.95rem;color:var(--accent)}' +
-    '.kz-model pre{margin:6px 0 0;font:15px/1.5 var(--mono);background:var(--code-bg);color:var(--code-text);border-radius:8px;padding:10px 12px;overflow:auto}' +
-    '.kz-model pre.out{background:var(--code-out, var(--surface-2));color:var(--code-text)}.kz-model small{color:var(--muted)}' +
-    '.kz-tip{margin-top:8px;font-size:.9rem;background:var(--warn-soft);border-radius:8px;padding:6px 10px}';
+    '.kz-filt{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.kz-filt button{border:0;border-radius:10px;padding:7px 15px;background:var(--surface-2);color:var(--muted);font:500 .95rem/1.4 var(--font);cursor:pointer;transition:background .15s,color .15s}' +
+    '.kz-filt button:hover{color:var(--text)}.kz-filt button.on{background:var(--accent);color:var(--on-accent);font-weight:600}' +
+    '.kz-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin:14px 0 28px}' +
+    '.kz-card{display:block;color:var(--text);background:var(--surface);border-radius:22px;padding:18px 20px;box-shadow:var(--shadow);transition:transform .3s cubic-bezier(.3,1.5,.5,1),box-shadow .2s,background .2s}' +
+    '.kz-card:hover{text-decoration:none;background:var(--accent-soft);transform:translateY(-5px);box-shadow:inset 0 0 0 2px color-mix(in oklab,var(--accent) 45%,transparent),var(--golge-ust)}' +
+    '.kz-card h3{margin:0 0 5px;font:600 1.12rem/1.3 var(--display)}.kz-card .m{font-size:.92rem;color:var(--muted)}.kz-card .m b{color:var(--ok)}' +
+    '.kz-tag{display:inline-block;margin-bottom:9px;padding:2px 10px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:.84rem;font-weight:600}' +
+    '.kz-card:hover .kz-tag{background:color-mix(in oklab,var(--accent) 20%,var(--surface))}' +
+    '.kz-q{max-width:860px;margin:0 auto 18px;padding:24px 28px 26px;border-radius:24px;background:var(--surface);box-shadow:var(--shadow)}' +
+    '.kz-q h2{margin:0 0 6px;font-size:1.25rem}.kz-q .soru{margin:4px 0 14px}' +
+    '.kz-q textarea{width:100%;min-height:15em;resize:vertical;padding:14px 18px;border:2px solid transparent;border-radius:16px;background:var(--code-bg);color:var(--code-text);font:.92rem/1.6 var(--mono);tab-size:4;outline:none;transition:border-color .15s}' +
+    '.kz-q textarea:focus{border-color:var(--accent)}' +
+    '.kz-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0}.kz-bar button{border:0;border-radius:11px;padding:9px 18px;background:var(--accent-soft);color:var(--accent);font:600 .96rem/1.4 var(--font);cursor:pointer;transition:background .15s,transform .2s cubic-bezier(.3,1.6,.5,1)}' +
+    '.kz-bar button:active{transform:scale(.96)}.kz-bar button.pri{background:var(--accent);color:var(--on-accent)}' +
+    '.kz-score{padding:6px 14px;border-radius:10px;font:700 1.05rem/1.4 var(--display)}.kz-score.hi{background:var(--ok-soft);color:var(--ok)}.kz-score.mid{background:var(--warn-soft);color:var(--warn)}.kz-score.lo{background:var(--bad-soft);color:var(--bad)}' +
+    '.kz-res{margin-top:14px;display:grid;gap:5px}.kz-res div{font-size:.95rem;padding:7px 14px;border-radius:11px}.kz-res .h{background:var(--ok-soft)}.kz-res .x{background:var(--bad-soft)}' +
+    '.kz-res .h::before{content:"✓ ";color:var(--ok);font-weight:700}.kz-res .x::before{content:"✗ ";color:var(--bad);font-weight:700}.kz-res small{color:var(--muted)}.kz-res .g{opacity:.85}' +
+    '.kz-model{margin-top:18px;border-top:1px solid var(--border);padding-top:12px}.kz-model h4{margin:8px 0;font:600 1.05rem/1.3 var(--display);color:var(--accent)}' +
+    '.kz-model pre{margin:6px 0 0;padding:14px 18px;border-radius:14px;background:var(--code-bg);color:var(--code-text);font:.9rem/1.6 var(--mono);overflow:auto}' +
+    '.kz-model pre.out{background:var(--code-out);white-space:pre-wrap}.kz-model small{color:var(--muted)}' +
+    '.kz-tip{margin-top:10px;padding:10px 16px;border-radius:13px;background:var(--warn-soft);font-size:.95rem}' +
+    '@media (max-width:640px){.kz-list{grid-template-columns:1fr;gap:10px}.kz-q{padding:18px 16px;border-radius:20px}}';
+
   function css() { if (!document.getElementById('kz-css')) { var s = document.createElement('style'); s.id = 'kz-css'; s.textContent = CSS; document.head.appendChild(s); } }
   function byId(id) { return window.KOD.gorevler.filter(function (t) { return t.id === id; })[0]; }
 
@@ -78,14 +83,14 @@
   function list(app) {
     var K = window.KOD, st = load(), filt = st.filt || 'hepsi';
     document.title = 'Kod yazma · MBP193';
-    app.innerHTML = '<h1>Kod yazma</h1>' +
-      '<div class="kz-info"><b>Sınavın 30 puanı:</b> hoca "şunu <b>for</b> ile yazın, bunu <b>while</b> ile yazın" gibi kod yazdıracak. Burada kodunu yaz, <b>Kontrol et</b>\'e bas: istenen yapıların (doğru döngü, değer okuma, sayaç, toplam…) kodunda olup olmadığını görürsün. ' +
-      'Sonra <b>Model çözüm</b> ile karşılaştır; model çözümler gerçek C# ile çalıştırıldı, çıktısı altında.</div>' +
-      '<h2 class="sec">Kod sınavları</h2><div class="kz-list">' + K.sinavlar.concat([{ id: 'rastgele', title: 'Rastgele kod sınavı', ids: null }]).map(function (s) {
+    app.innerHTML = '<section class="kapak"><h1>Kod yazma</h1>' +
+      '<p class="lead"><b>Sınavın 30 puanı:</b> hoca "şunu <b>for</b> ile yazın, bunu <b>while</b> ile yazın" gibi kod yazdıracak. Burada kodunu yaz, <b>Kontrol et</b>\'e bas: istenen yapıların (doğru döngü, değer okuma, sayaç, toplam…) kodunda olup olmadığını görürsün. ' +
+      'Sonra <b>Model çözüm</b> ile karşılaştır; model çözümler gerçek C# ile çalıştırıldı, çıktısı altında.</p></section>' +
+      '<h2 class="group-title">Kod sınavları</h2><div class="kz-list">' + K.sinavlar.concat([{ id: 'rastgele', title: 'Rastgele kod sınavı', ids: null }]).map(function (s) {
         return '<a class="kz-card" href="#kod/' + s.id + '"><span class="kz-tag">2 soru · 30 puan</span><h3>' + esc(s.title) + '</h3><div class="m">' +
           (s.ids ? s.ids.map(function (i) { return esc(byId(i).baslik); }).join(' · ') : 'Bir for, bir while sorusu; az çalıştıkların önce') + '</div></a>';
       }).join('') + '</div>' +
-      '<h2 class="sec">Bütün görevler</h2><div class="kz-filt">' + ['hepsi', 'for', 'while', 'if', 'switch', 'temel'].map(function (f) {
+      '<h2 class="group-title">Bütün görevler</h2><div class="kz-filt">' + ['hepsi', 'for', 'while', 'if', 'switch', 'temel'].map(function (f) {
         return '<button type="button" data-f="' + f + '"' + (f === filt ? ' class="on"' : '') + '>' + (f === 'hepsi' ? 'Hepsi' : TUR[f]) + '</button>';
       }).join('') + '</div><div class="kz-list kz-all"></div>';
     function draw(f) {
@@ -103,7 +108,7 @@
   function page(app, title, tasks) {
     var st = load();
     document.title = title + ' · MBP193';
-    app.innerHTML = '<p><a href="#kod">← Kod yazma</a></p><h1>' + esc(title) + '</h1>' + tasks.map(function (t, i) {
+    app.innerHTML = '<div class="test-head"><a class="back" href="#kod">← Kod yazma</a><h1>' + esc(title) + '</h1></div>' + tasks.map(function (t, i) {
       return '<section class="kz-q" data-i="' + i + '"><span class="kz-tag">' + esc(TUR[t.tur]) + ' · ' + t.puan + ' puan</span><h2>' + esc(t.baslik) + '</h2>' +
         '<div class="soru">' + md(t.soru) + '</div>' +
         '<textarea spellcheck="false" placeholder="// Main metodunun içine yazacağın kodu buraya yaz">' + esc(st['c:' + t.id] || '') + '</textarea>' +

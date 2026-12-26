@@ -10,5 +10,7 @@
 - `sudis/final/` · Sudiş · Final Çalışma: AD307 Edebiyat Kuram ve Yöntemler (motor ve stil `sudis/` ile ortak, şifre aynı)
 - `starter-python/` · Starter–Intermediate Python (PYTHON-II PDF: 10 konu, 250 soru)
 - `mbp193/` · MBP193 Programlama Temelleri (C#): konu özetleri, testler, for / while kod yazma
-- `muzik/` · Müzik (Umutcan): Pİ101 Piyano, ÇEL101 Viyolonsel, MÜZ1017 Müzik Teorisi, MÜZ1021 Antik Uygarlıklar ve Müzik; ayrıntılı konu anlatımı, mor #19063B tema (testler sonra)
+- `muzik/` · Müzik (Umutcan): Pİ101 Piyano, ÇEL101 Viyolonsel, MÜZ1017 Müzik Teorisi, MÜZ1021 Antik Uygarlıklar ve Müzik; ayrıntılı konu anlatımı (testler sonra)
 - `piano/` · Piano notes (Emirhan): nota okuma tekrarı ve alıştırmalar (EncoristDers'ten taşındı)
+
+Bütün siteler kökteki ortak tasarımı kullanır (`tema.css`, `ders.css`, `canli.css`, `canli.js`, `pano.js`); ayrıntı `docs/devir.md` dosyasında.

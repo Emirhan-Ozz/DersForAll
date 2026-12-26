@@ -200,7 +200,7 @@
     tb.hidden = !cur;
     if (cur) tb.innerHTML = '<a href="#/' + cur.id + '/tekrar" class="' + (tab === 'tekrar' ? 'active' : '') + '">Genel Tekrar</a>' +
       '<a href="#/' + cur.id + '/test" class="' + (tab === 'test' ? 'active' : '') + '">Test</a>';
-    $('#brandSub').textContent = cur ? '' : ' · 5 ders';
+    $('#brandSub').textContent = cur ? '' : '5 ders';
     document.title = cur ? cur.short + ' · Vize Çalışma' : 'Vize Çalışma';
     var t = document.querySelector('.topbar'); if (t) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px');
   }
@@ -213,8 +213,8 @@
   }
 
   function home() {
-    app.innerHTML = '<section class="card" style="margin-bottom:18px"><h1>Vize çalışma sitesi</h1>' +
-      '<p class="lead" style="margin:0">5 ders, tek site. Her derste <b>Genel Tekrar</b> (konu özetleri) ve <b>Test</b> sekmesi var. ' +
+    app.innerHTML = '<section class="kapak"><h1>Vize çalışma sitesi</h1>' +
+      '<p class="lead">5 ders, tek site. Her derste <b>Genel Tekrar</b> (konu özetleri) ve <b>Test</b> sekmesi var. ' +
       'Sorular 4 tipte: çoktan seçmeli test (20–50 soru), boşluk doldurma + doğru/yanlış, klasik soru-cevap ve 4 sorudan oluşan uzun klasik vize.</p></section>' +
       '<div class="group-title">Dersler</div><div class="home-grid">' + COURSES.map(function (c, i) {
         var n = counts(c), tot = n.mc + n.fill + n.tf + n.open + n.long;
@@ -242,7 +242,7 @@
       '<a href="#/' + c.id + '/tekrar/giris" data-sec="t-giris">Giriş</a>' +
       (c.traps && c.traps.length ? '<a href="#/' + c.id + '/tekrar/onemli" data-sec="t-onemli">Önemli</a>' : '') +
       c.topics.map(function (t, i) { return '<a href="#/' + c.id + '/tekrar/' + t.id + '" data-sec="t-' + t.id + '">' + (i + 1) + '. ' + esc(t.title) + '</a>'; }).join('') + '</nav>';
-    var intro = '<section class="card" id="t-giris"><h1>' + esc(c.title) + '</h1><p class="lead" style="margin:0">' + rich(c.lead) + '</p></section>';
+    var intro = '<section class="kapak" id="t-giris"><h1>' + esc(c.title) + '</h1><p class="lead">' + rich(c.lead) + '</p></section>';
     var traps = c.traps && c.traps.length ? '<section class="card" id="t-onemli"><h2>Önemli noktalar</h2>' +
       '<p class="topic-src" style="margin-top:4px">Sınavda en çok karıştırılan bilgiler.</p><ol class="traps-list">' + c.traps.map(function (t) {
         return '<li>' + rich(t.t) + (t.topic ? ' <a class="go" href="#/' + c.id + '/tekrar/' + t.topic + '">konu →</a>' : '') + '</li>';
@@ -330,8 +330,8 @@
     var sizes = [20, 25, 30, 40, 50].filter(function (s) { return s <= n.mc; });
     if (!sizes.length || sizes[sizes.length - 1] < n.mc && n.mc < 50) sizes.push(n.mc);
     var grp = function (title, note, inner) { return '<div class="group-title">' + title + (note ? '<small>' + note + '</small>' : '') + '</div><div class="test-grid">' + inner + '</div>'; };
-    var html = '<h1>Test</h1><p class="lead">Vize formatı hocaya göre değişebiliyor: test 20–50 soru, boşluk doldurma + doğru/yanlış, klasik soru-cevap ya da 4 sorudan oluşan uzun klasik. ' +
-      'Denemeler <b>sınav modunda</b> açılır (sonda puan); üstten <b>pratik</b> moduna geçip her soruyu anında kontrol edebilirsin.</p>';
+    var html = '<section class="kapak"><h1>Test</h1><p class="lead">Vize formatı hocaya göre değişebiliyor: test 20–50 soru, boşluk doldurma + doğru/yanlış, klasik soru-cevap ya da 4 sorudan oluşan uzun klasik. ' +
+      'Denemeler <b>sınav modunda</b> açılır (sonda puan); üstten <b>pratik</b> moduna geçip her soruyu anında kontrol edebilirsin.</p></section>';
     var wx = wrongExam(c);
     html += grp('Yanlışlarım', '', wx.questions.length ? examCard(c, wx)
       : '<div class="test-card"><div class="t">Yanlışlarım</div><div class="d">Henüz yanlış yaptığın soru yok. Testleri çözdükçe yanlışların burada birikir.</div></div>');

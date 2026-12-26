@@ -20,7 +20,7 @@ Her testte **Pratik** (anında kontrol) ve **Sınav** (sonda puan) modu var. Ras
 ```
 index.html          tek sayfa
 .nojekyll           GitHub Pages için
-assets/style.css    koyu mavi tema (açık tema düğmesi var)
+../tema.css, ../ders.css  ortak tasarım (bütün siteler)
 assets/app.js       motor: yönlendirme, testler, puanlama
 data/<ders>.js      dersin özetleri ve soru bankası
 ```

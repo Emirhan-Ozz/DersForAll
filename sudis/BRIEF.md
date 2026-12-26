@@ -38,7 +38,7 @@ Saf HTML + CSS + JavaScript. Framework yok, derleme yok. GitHub Pages'te doğrud
 index.html              ← ana ders (ör. PHP)
 .nojekyll               ← GitHub Pages için
 assets/
-  style.css             ← ortak stil (tüm dersler)
+  style.css             ← Sude'nin sitelerine özel parçalar (genel görünüm kökteki tema.css ve ders.css'te)
   app.js                ← ortak motor (tüm dersler)
   content.js            ← ana dersin özetleri + ayarları
   questions.js          ← ana dersin soru bankası

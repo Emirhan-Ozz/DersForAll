@@ -435,11 +435,11 @@
     function group(title, key, note) {
       var list = TESTS.filter(function (t) { return t.group === key; });
       if (!list.length) return '';
-      return '<div class="group-title">' + title + '</div>' + (note ? '<p class="lead" style="margin:-4px 0 10px;font-size:.9rem">' + note + '</p>' : '') +
+      return '<div class="group-title">' + title + '</div>' + (note ? '<p class="lead">' + note + '</p>' : '') +
         '<div class="test-grid">' + list.map(card).join('') + '</div>';
     }
-    app.innerHTML = '<h1>Test</h1>' +
-      '<p class="lead">' + fmt(C.testLead || '') + '</p>' +
+    app.innerHTML = '<section class="kapak"><h1>Test</h1>' +
+      '<p class="lead">' + fmt(C.testLead || '') + '</p></section>' +
       group('Yanlışlarım', 'yanlis', 'Testlerde yanlış yaptığın sorular. Burada doğru cevapladığında listeden düşer.') +
       group(C.hocaTitle || 'Hocanın çalışma soruları', 'hoca', C.hocaNote || 'Cevap anahtarındaki açıklamalarla, her soru anında kontrol edilir.') +
       group('Vize formatında (100 puan)', 'vize', 'Cevaplar sonda topluca puanlanır, gerçek sınav gibi.') +
