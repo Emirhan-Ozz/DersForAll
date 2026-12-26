@@ -1,0 +1,373 @@
+{
+ "narrator": "en-GB-OliverNeural",
+ "items": [
+  {
+   "file": "audio/final1-s1.mp3",
+   "part": 1,
+   "voices": {
+    "Marta": "en-GB-HollieNeural",
+    "Oliver": "en-US-AndrewNeural"
+   },
+   "script": [
+    [
+     "Marta",
+     "What a beautiful building! What is it, Oliver?"
+    ],
+    [
+     "Oliver",
+     "That's Kingsway Station. Well, it was a train station. Now it's the city library."
+    ],
+    [
+     "Marta",
+     "A library? Really? It doesn't look like a library!"
+    ],
+    [
+     "Oliver",
+     "I know. They built it as a train station in the 1890s, so it was a station for about ninety years."
+    ],
+    [
+     "Marta",
+     "Wow. So no trains stop here now?"
+    ],
+    [
+     "Oliver",
+     "No. The last train left in 1984. You know, my grandmother worked here. She sold tickets in the 1960s, before she married my grandfather."
+    ],
+    [
+     "Marta",
+     "Oh, that's lovely."
+    ],
+    [
+     "Oliver",
+     "Yes, and she met him here! He took the same train every morning."
+    ],
+    [
+     "Marta",
+     "What a nice story! And when did it open as a library?"
+    ],
+    [
+     "Oliver",
+     "Only about twelve years ago. The building was empty for a long time."
+    ],
+    [
+     "Marta",
+     "That's interesting. There's a building like that in Lisbon, in my city. It's called the Rosa. It's a hotel now."
+    ],
+    [
+     "Oliver",
+     "The Rosa? I know it! I stayed there two years ago, when I was in Lisbon for a friend's wedding. The rooms are amazing."
+    ],
+    [
+     "Marta",
+     "Yes, I love that building. I studied architecture at university, and we visited the Rosa in our first year."
+    ],
+    [
+     "Oliver",
+     "And what was it before?"
+    ],
+    [
+     "Marta",
+     "It was a chocolate factory. About two hundred people worked there. They made chocolate and sold it all over Europe."
+    ],
+    [
+     "Oliver",
+     "A chocolate factory! So that's why there was free chocolate in my room!"
+    ],
+    [
+     "Marta",
+     "Exactly! They closed the factory in 1995, and then the hotel opened in 2008."
+    ]
+   ]
+  },
+  {
+   "file": "audio/final1-s2.mp3",
+   "part": 2,
+   "voices": {
+    "Ben": "en-US-ChristopherNeural",
+    "Laura": "en-IE-EmilyNeural"
+   },
+   "script": [
+    [
+     "Ben",
+     "Laura, when you were a child, did you go on holiday with your family?"
+    ],
+    [
+     "Laura",
+     "Yes, every summer. We usually went to the seaside, but one holiday was very different."
+    ],
+    [
+     "Ben",
+     "Oh really? Where did you go?"
+    ],
+    [
+     "Laura",
+     "We went to Iceland."
+    ],
+    [
+     "Ben",
+     "Iceland? Wow! Isn't it very cold there?"
+    ],
+    [
+     "Laura",
+     "Well, we went in July, so it wasn't very cold. It was about thirteen degrees, but it was really windy."
+    ],
+    [
+     "Ben",
+     "And what does it look like?"
+    ],
+    [
+     "Laura",
+     "It's green and black. There are mountains, volcanoes and big waterfalls, but there aren't many trees."
+    ],
+    [
+     "Ben",
+     "Volcanoes? Were you scared?"
+    ],
+    [
+     "Laura",
+     "No, I wasn't. But my little brother was!"
+    ],
+    [
+     "Ben",
+     "How did you travel around?"
+    ],
+    [
+     "Laura",
+     "My parents rented a camper van. You know, a small van with beds in it."
+    ],
+    [
+     "Ben",
+     "So you didn't stay in hotels?"
+    ],
+    [
+     "Laura",
+     "No, never. We slept in the van every night. My parents cooked, and my brother and I washed the dishes."
+    ],
+    [
+     "Ben",
+     "Did your dad drive the van?"
+    ],
+    [
+     "Laura",
+     "He wanted to, but he forgot his driving licence at home! So my mum drove all the way. There's one big road around the island. It's about one thousand three hundred kilometres."
+    ],
+    [
+     "Ben",
+     "Oh no! Your poor mum! What do you remember most about the trip?"
+    ],
+    [
+     "Laura",
+     "The hot pools. The water comes from under the ground and it's warm, so you can swim outside when it's cold. And the sun! In July, it doesn't get dark at night. We played football outside at eleven o'clock at night!"
+    ],
+    [
+     "Ben",
+     "That sounds amazing. How long did you stay?"
+    ],
+    [
+     "Laura",
+     "Ten days. I wanted to stay for a month!"
+    ],
+    [
+     "Ben",
+     "So, do you want to go back?"
+    ],
+    [
+     "Laura",
+     "Yes, I do. But next time I want to go in winter, because I want to see the northern lights."
+    ],
+    [
+     "Ben",
+     "Well, call me when you go. I want to come too!"
+    ],
+    [
+     "Laura",
+     "OK!"
+    ]
+   ]
+  },
+  {
+   "file": "audio/final2-s1.mp3",
+   "part": 1,
+   "voices": {
+    "Adam": "en-US-ChristopherNeural",
+    "Lucia": "en-US-AriaNeural"
+   },
+   "script": [
+    [
+     "Adam",
+     "Lucia, look at this photo. Do you know what this is?"
+    ],
+    [
+     "Lucia",
+     "Hmm. It's a lighthouse, isn't it?"
+    ],
+    [
+     "Adam",
+     "Well, it was a lighthouse. Now it's a small hotel."
+    ],
+    [
+     "Lucia",
+     "A hotel in a lighthouse? That's so cool! Where is it?"
+    ],
+    [
+     "Adam",
+     "It's in Scotland, near my parents' village. They built it in 1875, and my great-grandfather worked there in the 1920s. He lived there with his wife and their three children."
+    ],
+    [
+     "Lucia",
+     "Wow! What did he do?"
+    ],
+    [
+     "Adam",
+     "He turned on the light every evening and helped the ships. It was a hard job because he worked at night and slept in the daytime."
+    ],
+    [
+     "Lucia",
+     "And does the light still work?"
+    ],
+    [
+     "Adam",
+     "No, they turned it off in 1990. The hotel opened about fifteen years ago."
+    ],
+    [
+     "Lucia",
+     "How many rooms are there?"
+    ],
+    [
+     "Adam",
+     "Only five. It's quite expensive, but breakfast is free, and you can see the sea from every room."
+    ],
+    [
+     "Lucia",
+     "You know, there's an unusual hotel in my town too, in the north of Spain. It was a prison!"
+    ],
+    [
+     "Adam",
+     "A prison? Are you joking?"
+    ],
+    [
+     "Lucia",
+     "No, I'm not! It was a prison for a hundred years, and it closed in 1985. Now it's a cheap hotel for young people. Most of the guests are students."
+    ],
+    [
+     "Adam",
+     "Did you stay there?"
+    ],
+    [
+     "Lucia",
+     "No, but I worked there last summer. I was a receptionist."
+    ],
+    [
+     "Adam",
+     "Really? Are the rooms small?"
+    ],
+    [
+     "Lucia",
+     "Yes, they're very small, but they're clean and colourful. And the old kitchen is a café now. Their hot chocolate is great!"
+    ],
+    [
+     "Adam",
+     "OK, now I want to stay in a prison!"
+    ]
+   ]
+  },
+  {
+   "file": "audio/final2-s2.mp3",
+   "part": 2,
+   "voices": {
+    "Kevin": "en-US-AndrewNeural",
+    "Nina": "en-AU-NatashaNeural"
+   },
+   "script": [
+    [
+     "Kevin",
+     "Nina, what was your best holiday when you were younger?"
+    ],
+    [
+     "Nina",
+     "That's easy. My trip to Morocco with my aunt."
+    ],
+    [
+     "Kevin",
+     "With your aunt? Not with your parents?"
+    ],
+    [
+     "Nina",
+     "No. My parents had to work that summer, so my aunt took me with her. I was thirteen."
+    ],
+    [
+     "Kevin",
+     "Lucky you! Where in Morocco did you go?"
+    ],
+    [
+     "Nina",
+     "First, we stayed in Marrakesh for two days. Then we went to the desert, the Sahara. It's in the south of the country."
+    ],
+    [
+     "Kevin",
+     "The Sahara! What was it like?"
+    ],
+    [
+     "Nina",
+     "Orange! There was only sand. No trees, no houses, no roads, nothing."
+    ],
+    [
+     "Kevin",
+     "And it was very hot, right?"
+    ],
+    [
+     "Nina",
+     "Well, in the daytime, yes. It was about thirty-five degrees. But at night it was really cold. I wore my jacket and two jumpers!"
+    ],
+    [
+     "Kevin",
+     "Really? I didn't know that. How did you get to the desert?"
+    ],
+    [
+     "Nina",
+     "By bus. It took ten hours, because the roads in the mountains are very slow. And then, for the last hour, we rode camels."
+    ],
+    [
+     "Kevin",
+     "You rode a camel? Was it fun?"
+    ],
+    [
+     "Nina",
+     "For me, yes. But my aunt hated it! She got off and walked next to her camel."
+    ],
+    [
+     "Kevin",
+     "Ha ha! Poor woman. And where did you sleep?"
+    ],
+    [
+     "Nina",
+     "In a big tent, with a family from the desert. They cooked dinner for us, and after dinner they played music and we all danced."
+    ],
+    [
+     "Kevin",
+     "That sounds wonderful. What do you remember most?"
+    ],
+    [
+     "Nina",
+     "The sky at night. There are no lights in the desert, so you can see thousands of stars."
+    ],
+    [
+     "Kevin",
+     "How long did you stay in the desert?"
+    ],
+    [
+     "Nina",
+     "Only three nights. But the whole holiday was nine days."
+    ],
+    [
+     "Kevin",
+     "And do you want to go again?"
+    ],
+    [
+     "Nina",
+     "Definitely. But this time, without my aunt!"
+    ]
+   ]
+  }
+ ]
+}

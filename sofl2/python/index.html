@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<script src="../../gate.js?v=741ab617"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBP1104 Python · Final Çalışma</title>
+<link rel="stylesheet" href="../../sofl1115/assets/style.css?v=48fa6e18">
+<style id="vt-slide">
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:.5s cubic-bezier(.65,0,.25,1) both vt-out-l}
+::view-transition-new(root){animation:.5s cubic-bezier(.65,0,.25,1) both vt-in-r}
+html:active-view-transition-type(back)::view-transition-old(root){animation-name:vt-out-r}
+html:active-view-transition-type(back)::view-transition-new(root){animation-name:vt-in-l}
+@keyframes vt-out-l{to{transform:translateX(-100%)}}
+@keyframes vt-in-r{from{transform:translateX(100%)}}
+@keyframes vt-out-r{to{transform:translateX(100%)}}
+@keyframes vt-in-l{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+</style>
+<script id="vt-dir">
+addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var a=navigation.activation;if(!a||!a.from)return;var d=function(u){return new URL(u).pathname.replace(/index\.html$/,'').split('/').filter(Boolean).length};e.viewTransition.types.add(d(a.entry.url)<d(a.from.url)?'back':'forward')}catch(_){}});
+</script>
+<script src="../../phase.js?v=4e3cfd95"></script>
+<script>(function(){var t=null;try{t=localStorage.getItem('sofl-theme');}catch(e){}document.documentElement.setAttribute('data-theme',t||'dark');})();</script>
+</head>
+<body class="py">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#/"><i></i>MBP1104<span> · Python Final</span></a>
+    <nav class="courses" aria-label="Dersler"><a href="../">İngilizce</a><a href="./" class="on">Python</a></nav>
+    <nav class="tabs" aria-label="Bölümler">
+      <a href="#/" data-nav="home">Çalışmalar</a>
+      <a href="#/notlar" data-nav="notlar">Ders notları</a>
+      <a href="#/ozet" data-nav="ozet">Hızlı özet</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Tema değiştir" title="Açık / koyu tema">◐</button>
+  </div>
+</header>
+<main id="app" class="container"></main>
+<script>try{new ResizeObserver(function(e){document.documentElement.style.setProperty("--toph",e[0].target.offsetHeight+"px")}).observe(document.querySelector(".topbar"))}catch(_){}</script>
+
+<footer class="foot">MBP1104 · Karışık egzersiz: test, boşluk doldurma, kod yazma, akış diyagramı</footer>
+<script src="data.js?v=da0232c8"></script>
+<script src="notes.js?v=f196bd97"></script>
+<script src="guide.js?v=95a4b0ef"></script>
+<script src="app.js?v=461b864b"></script>
+<script src="../../kit.js?v=85541261"></script>
+<script src="kit-init.js?v=5197b519"></script>
+<script>(function(){var b=document.getElementById('themeBtn');if(!b)return;b.onclick=function(){var r=document.documentElement,t=r.getAttribute('data-theme')==='light'?'dark':'light';r.setAttribute('data-theme',t);try{localStorage.setItem('sofl-theme',t);}catch(e){}};})();</script>
+</body>
+</html>
