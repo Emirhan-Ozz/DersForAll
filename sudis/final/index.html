@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<script src="../../gate.js?v=1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sudis · Final</title>
+  <meta name="description" content="Edebiyat Kuram ve Yöntemler (AD307) final notları: altı yöntem, nedir ve ne işe yarar.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%237fa61a'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='white' font-family='sans-serif'>S</text></svg>">
+  <link rel="stylesheet" href="../assets/style.css?v=20261226b">
+  <script>
+    var t = null; try { t = localStorage.getItem('sudis-tema'); } catch (e) {} document.documentElement.dataset.theme = t || 'dark';
+  </script>
+<style id="vt-slide">
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:.5s cubic-bezier(.65,0,.25,1) both vt-out-l}
+::view-transition-new(root){animation:.5s cubic-bezier(.65,0,.25,1) both vt-in-r}
+html:active-view-transition-type(back)::view-transition-old(root){animation-name:vt-out-r}
+html:active-view-transition-type(back)::view-transition-new(root){animation-name:vt-in-l}
+@keyframes vt-out-l{to{transform:translateX(-100%)}}
+@keyframes vt-in-r{from{transform:translateX(100%)}}
+@keyframes vt-out-r{to{transform:translateX(100%)}}
+@keyframes vt-in-l{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+</style>
+<script id="vt-dir">
+addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var a=navigation.activation;if(!a||!a.from)return;var d=function(u){return new URL(u).pathname.replace(/index\.html$/,'').split('/').filter(Boolean).length};e.viewTransition.types.add(d(a.entry.url)<d(a.from.url)?'back':'forward')}catch(_){}});
+</script>
+<script src="../../phase.js?v=1" data-scroll="*"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#"><i></i>Sudis<span> · Final</span></a>
+      <nav class="tabs" aria-label="Bölümler">
+        <a href="#" data-k="ders">Dersler</a>
+        <a href="#ad307" data-k="ad307">AD307</a>
+        <a href="../">Vize Çalışma</a>
+      </nav>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Temayı değiştir" title="Açık / koyu tema">◐</button>
+    </div>
+  </header>
+  <main id="app" class="container"></main>
+  <script>try{new ResizeObserver(function(e){document.documentElement.style.setProperty("--toph",e[0].target.offsetHeight+"px")}).observe(document.querySelector(".topbar"))}catch(_){}</script>
+  <footer class="foot">Kaynak: AD307 ders notları</footer>
+  <script src="content.js?v=20261226b"></script>
+  <script src="../assets/app.js?v=20261226b"></script>
+<script src="../../kit.js?v=20261113h"></script>
+<script src="kit-init.js?v=20261226b"></script>
+</body>
+</html>

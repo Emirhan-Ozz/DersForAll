@@ -20,6 +20,8 @@
   function isRead(sid, tid) { return !!load()[sid + '/' + tid]; }
   function setRead(sid, tid, v) { var d = load(); if (v) d[sid + '/' + tid] = 1; else delete d[sid + '/' + tid]; save(d); }
   function readCount(s) { return s.topics.filter(function (t) { return isRead(s.id, t.id); }).length; }
+  function topicNo(t, i) { return t.no == null ? i + 1 : t.no; }
+  var SITE_T = (window.SITE && window.SITE.title) || 'Sudis · Çalışma';
   function findSubj(id) { for (var i = 0; i < SUBJ.length; i++) if (SUBJ[i].id === id) return SUBJ[i]; return null; }
 
   /* ---------- bloklar ---------- */
@@ -39,6 +41,9 @@
       case 'trap': return '<div class="box trap"><b>Dikkat</b>' + fmt(b.text) + '</div>';
       case 'tip': return '<div class="box tip"><b>Sınavda</b>' + fmt(b.text) + '</div>';
       case 'low': return '<div class="box low"><b>Not</b>' + fmt(b.text) + '</div>';
+      case 'not': return '<div class="box defter"><b>Ders notun</b>' + b.blocks.map(block).join('') + '</div>';
+      case 'ek': return '<div class="box ek"><b>Ek bilgi · notta yok</b>' + fmt(b.text) + '</div>';
+      case 'soru': return '<details class="soru"><summary><b>Olası soru</b><span>' + fmt(b.q) + '</span></summary><div class="soru-c"><p class="soru-h">Örnek cevap</p>' + b.blocks.map(block).join('') + '</div></details>';
       default: return '';
     }
   }
@@ -47,7 +52,7 @@
 
   /* ---------- giriş ---------- */
   function home() {
-    document.title = 'Sudis · Çalışma';
+    document.title = SITE_T;
     app.dataset.subj = '';
     window.scrollTo(0, 0);
     var g = (window.SITE && window.SITE.greeting) || '';
@@ -78,10 +83,10 @@
 
   /* ---------- ders sayfası ---------- */
   function subject(s, focus) {
-    document.title = s.title + ' · Sudis';
+    document.title = s.title + ' · ' + SITE_T.split(' · ')[0];
     var toc = s.topics.map(function (t, i) {
       return '<a href="#' + s.id + '/' + t.id + '" data-t="' + t.id + '" class="' + (isRead(s.id, t.id) ? 'done' : '') + '">' +
-        '<span class="i">' + (i + 1) + '</span>' + fmt(t.title) + '</a>';
+        '<span class="i">' + topicNo(t, i) + '</span>' + fmt(t.title) + '</a>';
     }).join('');
     var traps = (s.traps || []).map(function (x) {
       return '<li><a href="#' + s.id + '/' + x.topic + '">' + fmt(x.t) + '</a></li>';
@@ -89,7 +94,8 @@
     var body = s.topics.map(function (t, i) {
       var r = isRead(s.id, t.id);
       return '<article class="topic" id="t-' + t.id + '">' +
-        '<h2><span class="i">' + (i + 1) + '</span>' + fmt(t.title) + '</h2>' +
+        (t.tag ? '<p class="ytag">' + fmt(t.tag) + '</p>' : '') +
+        '<h2><span class="i">' + topicNo(t, i) + '</span>' + fmt(t.title) + '</h2>' +
         t.blocks.map(block).join('') +
         '<button class="read' + (r ? ' on' : '') + '" data-t="' + t.id + '" type="button">' + (r ? '✓ Okundu' : 'Okudum olarak işaretle') + '</button>' +
         '</article>';
@@ -154,7 +160,7 @@
 
   /* üst menüde etkin sekme */
   function navOn(p0) {
-    var k = p0 === 'almanca' ? 'almanca' : p0 === 'sozluk' ? 'sozluk' : 'ders';
+    var k = p0 && document.querySelector('.tabs a[data-k="' + CSS.escape(p0) + '"]') ? p0 : 'ders';
     document.querySelectorAll('.tabs a').forEach(function (a) { a.classList.toggle('on', a.dataset.k === k); });
   }
 

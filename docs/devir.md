@@ -16,4 +16,5 @@
 - `sofl2/`, `sofl1115/` sitesinin stil dosyasını, Python çalıştırıcısını (`pyworker.js`) ve 4 ders PDF'ini ortak kullanır; oradaki değişiklik burayı da etkiler.
 - `sofl2/assets/data.js`, `sofl2/python/data.js` ve `notes.js` üretilen dosyalardır. Kaynak ve betikler `sofl2/build/`: İngilizce `make.py`, Python `make_py.py`, ses kayıtları `make_audio.py` (`edge-tts` ve `imageio-ffmpeg` ister, internete bağlanır).
 - Python finalinin gerçek soru dağılımı bilinmiyor; `sofl2/python/` içindeki puanlar varsayım.
+- `sudis/final/`, `sudis/` sitesinin motorunu ve stil dosyasını kullanır; içerik `sudis/final/content.js`. `not` blokları Sude'nin kendi notudur, bilgisi değiştirilmez; notta olmayan bilgi `ek` bloğuna yazılır.
 - Müzik sitesinin yapısı ve blok türleri: `muzik/README.md`.
