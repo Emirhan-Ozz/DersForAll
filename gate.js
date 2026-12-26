@@ -9,7 +9,7 @@
     'enesders':       { who: 'Enes',      h: 'f390e8a333b5bceceb73abf268ee274aeb5f8c745d9bc8dc4dd34465651704a2' },
     'enes2':          { who: 'Enes',      h: '78d27d1e7fce35ba556efe60cd3e73373f8ce780f55fbca4e8ac7d95220ffd7b' },
     'sofl1115':       { who: 'Mustağfi',  h: '755b536c155e6f3a089e981ee912bd87565e997c73673cc56b5459b761bbe474' },
-    'sofl2':          { who: 'Mustağfi',  h: '6a341682f3549b32a83261346aac96aec571ae11d9de790a4a8f867cde5c5dc0' },
+    'sofl2':          { who: 'Mustağfi',  h: 'cfd76826b9a7ddee532c2e604e54adf26c81489d2b99f393554bb6e6df2423f6' },
     'sudis':          { who: 'Sudiş',     h: 'f72c7526cdac104a94025fcd13a328278a4724cc9a2ad4ef14100ee00682cad2' },
     'starter-python': { who: 'Özge Abla', h: '9945d4b12a1f7ca4b510464ee918f15da6251c26b416a05335d2f6d473fad090' },
     'mbp193':         { who: 'Hako',      h: '881cb2670dc25b1a1c2f7fff3504b25df6eb044e3474ad740423084f3ec12ad2' },
