@@ -1,4 +1,5 @@
-/* Yem Bilgisi çalışma motoru (EnesDers motorunun kopyası; sınav formatı: boşluk doldurma + vaka/klasik). Veri: data/yem.js */
+/* Yem Bilgisi çalışma motoru (EnesDers motorunun kopyası; sınav formatı: boşluk doldurma + vaka/klasik). Veri: data/yem.js, data/gida.js + gida-sorular.js.
+   Gıda dersi (c.sinav === 'gida') hocanın söylediği dağılımı kullanır: 15 test + 12 boşluk + 11 D/Y + 4 klasik. */
 (function () {
   'use strict';
 
@@ -25,7 +26,7 @@
   function shuffle(arr, r) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function rich(s) {
-    return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/!!(.+?)!!/g, '<span class="hoca">$1</span>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   }
   function norm(s) {
     return String(s || '').toLocaleLowerCase('tr')
@@ -54,7 +55,7 @@
     // ayrı soru havuzu (data/<ders>-havuz.js): her açılışta 'pick' kadar soru çekilir
     c.havuz = (App.havuz && App.havuz[c.id]) || null;
     if (c.havuz) c.havuz.questions.forEach(function (q, i) { prep(c, q, c.id + '-h-' + i); });
-    c.exams = buildExams(c);
+    c.exams = c.sinav === 'gida' ? gidaExams(c) : buildExams(c);
     COURSES.push(c);
     BY[c.id] = c;
   }
@@ -131,8 +132,69 @@
     return ex;
   }
 
+  /* ---------- Gıda: hocanın söylediği sınav dağılımı ---------- */
+  var SUT = ['sut', 'sut-urun'], ONCE = SUT.concat(['cay', 'et', 'kahve', 'ggys']);
+  // [konular (null = kalan konular), soru sayısı, kaçı iki boşluklu]. Toplam: süt 7, çay 3, et 3, kahve 1, HACCP 2, "4. slayt" klasiği 1, kalan 25
+  function gidaKota(p) {
+    return {
+      mc: [[SUT, 3], [['cay'], 1], [['et'], 1], [['kahve'], 1], [['ggys'], 1], [null, 8]],
+      fill: [[SUT, 2, 1], [['cay'], 1, p === 0 ? 1 : 0], [['et'], 1, p === 1 ? 1 : 0], [null, 8, p === 2 ? 2 : 1]],
+      tf: [[SUT, 1], [['cay'], 1], [null, 9]],
+      open: [[['ggys'], 1], [['fermantasyon', 'map'], 1], [SUT, 1], [['et'], 1]]
+    };
+  }
+  // havuz(tip) sıralı soru listesi verir; used daha önce kullanılanları dışarıda bırakır
+  function gidaKur(p, havuz, used, r) {
+    var out = [], kota = gidaKota(p);
+    ['mc', 'fill', 'tf', 'open'].forEach(function (type) {
+      var list = havuz(type), sec = [];
+      var al = function (konu, n, iki) {
+        list.forEach(function (q) {
+          if (n < 1 || used[q.id] || !!q.iki !== iki) return;
+          if (konu ? konu.indexOf(q.topic) < 0 : ONCE.indexOf(q.topic) >= 0) return;
+          used[q.id] = 1; sec.push(q); n--;
+        });
+      };
+      kota[type].forEach(function (k) { al(k[0], k[2] || 0, true); al(k[0], k[1] - (k[2] || 0), false); });
+      out = out.concat(type === 'open' ? sec : shuffle(sec, r));
+    });
+    return out;
+  }
+  function gidaExams(c) {
+    var ex = [], seed = hash(c.id), used = {}, sira = {};
+    ['mc', 'fill', 'tf'].forEach(function (t, i) { sira[t] = spread(byType(c.bank, t), seed + i); });
+    sira.open = byType(c.bank, 'open'); // klasikler bankadaki sırayla: en muhtemel olan ilk provada
+    for (var p = 0; p < 3; p++) {
+      ex.push({ id: 'prova' + (p + 1), group: 'prova', title: 'Sınav provası ' + (p + 1), featured: p === 0, mode: 'exam',
+        desc: '15 test + 12 boşluk (15 boşluk) + 11 D/Y + 4 klasik. Diğer provalarla ortak soru yok.',
+        questions: gidaKur(p, function (t) { return sira[t]; }, used, rng(seed + 20 + p)) });
+    }
+    var muh = sira.open.filter(function (q) { return q.src; });
+    ex.push({ id: 'muhtemel', group: 'klasik', title: 'Muhtemel klasikler', mode: 'practice', featured: true,
+      desc: 'Hocanın ağırlık verdiği konulardan bizim seçtiğimiz sorular (kesin değil). Önce HACCP ve rigor mortis.',
+      questions: muh.slice().sort(function (a, b) { return ONCE_KLASIK.indexOf(a.topic) - ONCE_KLASIK.indexOf(b.topic); }) });
+    ex.push({ id: 'klasik', group: 'klasik', title: 'Bütün klasikler', mode: 'practice', desc: 'Her konudan klasik sorular ve örnek cevapları.', questions: sira.open });
+    c.topics.forEach(function (t) {
+      var qs = c.bank.filter(function (q) { return q.topic === t.id; });
+      qs.sort(function (a, b) { return TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type); });
+      if (qs.length) ex.push({ id: 'konu-' + t.id, group: 'konu', title: t.title, desc: qs.length + ' soru', mode: 'practice', questions: qs });
+    });
+    return ex;
+  }
+  var ONCE_KLASIK = ['ggys', 'et', 'sut', 'sut-urun', 'fermantasyon'];
+  function gidaRandom(c, kind) {
+    var qs, title, desc, tip = { gmc: ['mc', 20, 'çoktan seçmeli'], gfill: ['fill', 15, 'boşluk doldurma'], gtf: ['tf', 20, 'doğru / yanlış'] }[kind];
+    if (tip) { qs = randomPick(c, tip[0], tip[1]); title = 'Rastgele ' + tip[2]; desc = tip[1] + ' soru; daha az gördüklerin önce gelir.'; }
+    else {
+      qs = gidaKur(Math.floor(Math.random() * 3), function (t) { return randomPick(c, t, 1e4, null, true); }, {}, Math.random);
+      title = 'Rastgele sınav provası'; desc = '15 test + 12 boşluk (15 boşluk) + 11 D/Y + 4 klasik.';
+    }
+    markSeen(qs);
+    return { id: 'r-' + kind + '-0', group: kind, title: title, desc: desc, mode: 'exam', random: true, questions: qs };
+  }
+
   /* ---------- rastgele seçim: en az görülen önce ---------- */
-  function randomPick(c, type, count, from) {
+  function randomPick(c, type, count, from, sirali) {
     var seen = store('enes2-seen');
     var pool = from ? byType(from, type) : (type === 'vaka' ? core(c).filter(isVaka) : byType(core(c), type));
     var groups = {}, keys = [];
@@ -155,7 +217,7 @@
       }
       if (!added) break;
     }
-    return shuffle(out, Math.random);
+    return sirali ? out : shuffle(out, Math.random);
   }
   function markSeen(qs) {
     var seen = store('enes2-seen');
@@ -205,8 +267,8 @@
     tb.hidden = !cur;
     if (cur) tb.innerHTML = '<a href="#/' + cur.id + '/tekrar" class="' + (tab === 'tekrar' ? 'active' : '') + '">Genel Tekrar</a>' +
       '<a href="#/' + cur.id + '/test" class="' + (tab === 'test' ? 'active' : '') + '">Test</a>' +
-      '<a href="#/' + cur.id + '/tekrar/vaka-rehberi" class="' + (tab === 'vaka' ? 'active' : '') + '">Vaka rehberi</a>';
-    $('#courseNav').style.display = COURSES.length < 2 ? 'none' : '';
+      (cur.topicMap['vaka-rehberi'] ? '<a href="#/' + cur.id + '/tekrar/vaka-rehberi" class="' + (tab === 'vaka' ? 'active' : '') + '">Vaka rehberi</a>' : '');
+    $('#courseNav').hidden = COURSES.length < 2;
     document.title = cur ? cur.short + ' · Final Çalışma' : 'Final Çalışma';
     var t = document.querySelector('.topbar'); if (t) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px');
   }
@@ -219,9 +281,8 @@
   }
 
   function home() {
-    app.innerHTML = '<section class="kapak"><h1>Vize çalışma sitesi</h1>' +
-      '<p class="lead">5 ders, tek site. Her derste <b>Genel Tekrar</b> (konu özetleri) ve <b>Test</b> sekmesi var. ' +
-      'Sorular 4 tipte: çoktan seçmeli test (20–50 soru), boşluk doldurma + doğru/yanlış, klasik soru-cevap ve 4 sorudan oluşan uzun klasik vize.</p></section>' +
+    app.innerHTML = '<section class="kapak"><h1>Final çalışma sitesi</h1>' +
+      '<p class="lead">Dersini seç. Her derste <b>Genel Tekrar</b> (konu özetleri) ve <b>Test</b> sekmesi var; sınav provaları o dersin sınav düzenine göre hazırlandı.</p></section>' +
       '<div class="group-title">Dersler</div><div class="home-grid">' + COURSES.map(function (c, i) {
         var n = counts(c), tot = n.mc + n.fill + n.tf + n.open + n.long;
         return '<a class="test-card' + (i === 0 ? '' : '') + '" href="#/' + c.id + '"><div class="t">' + esc(c.title) + '</div><div class="d">' + esc(c.desc) + '</div>' +
@@ -235,6 +296,7 @@
   }
 
   /* ---------- genel tekrar ---------- */
+  function pdfLink(c) { return c.pdf ? '<p><a class="btn" href="' + esc(c.pdf.href) + '" target="_blank" rel="noopener">' + esc(c.pdf.ad) + ' →</a></p>' : ''; }
   function review(c) {
     var nq = function (t) { return c.bank.filter(function (q) { return q.topic === t.id; }).length; };
     var toc = '<aside class="toc"><div class="toc-title">İçindekiler</div>' +
@@ -248,7 +310,7 @@
       '<a href="#/' + c.id + '/tekrar/giris" data-sec="t-giris">Giriş</a>' +
       (c.traps && c.traps.length ? '<a href="#/' + c.id + '/tekrar/onemli" data-sec="t-onemli">Önemli</a>' : '') +
       c.topics.map(function (t, i) { return '<a href="#/' + c.id + '/tekrar/' + t.id + '" data-sec="t-' + t.id + '">' + (i + 1) + '. ' + esc(t.title) + '</a>'; }).join('') + '</nav>';
-    var intro = '<section class="kapak" id="t-giris"><h1>' + esc(c.title) + '</h1><p class="lead">' + rich(c.lead) + '</p></section>';
+    var intro = '<section class="kapak" id="t-giris"><h1>' + esc(c.title) + '</h1><p class="lead">' + rich(c.lead) + '</p>' + pdfLink(c) + '</section>';
     var traps = c.traps && c.traps.length ? '<section class="card" id="t-onemli"><h2>Önemli noktalar</h2>' +
       '<p class="topic-src" style="margin-top:4px">Sınavda en çok karıştırılan bilgiler.</p><ol class="traps-list">' + c.traps.map(function (t) {
         return '<li>' + rich(t.t) + (t.topic ? ' <a class="go" href="#/' + c.id + '/tekrar/' + t.topic + '">konu →</a>' : '') + '</li>';
@@ -331,6 +393,7 @@
   }
 
   function testList(c) {
+    if (c.sinav === 'gida') return gidaTestList(c);
     var g = function (name) { return c.exams.filter(function (e) { return e.group === name; }); };
     var cb = core(c), nf = byType(cb, 'fill').length, nv = cb.filter(isVaka).length;
     var grp = function (title, note, inner) { return '<div class="group-title">' + title + (note ? '<small>' + note + '</small>' : '') + '</div><div class="test-grid">' + inner + '</div>'; };
@@ -347,9 +410,26 @@
     if (g('hesap').length) html += grp('Silaj hesabı', 'notlardaki soru tipi', g('hesap').map(function (e) { return examCard(c, e); }).join(''));
     html += grp('Konu testleri', 'konu konu, anında kontrol', g('konu').map(function (e) { return examCard(c, e); }).join(''));
     app.innerHTML = html;
+    bindRand(c);
+  }
+  function bindRand(c) {
     app.querySelectorAll('[data-rand]').forEach(function (b) {
       b.onclick = function () { location.hash = '#/' + c.id + '/test/r-' + b.dataset.rand + '-0'; };
     });
+  }
+  function gidaTestList(c) {
+    var g = function (name) { return c.exams.filter(function (e) { return e.group === name; }).map(function (e) { return examCard(c, e); }).join(''); };
+    var grp = function (title, note, inner) { return '<div class="group-title">' + title + (note ? '<small>' + note + '</small>' : '') + '</div><div class="test-grid">' + inner + '</div>'; };
+    var n = counts(c), wx = wrongExam(c);
+    app.innerHTML = '<section class="kapak"><h1>Test</h1><p class="lead">' + rich(c.format) + '</p>' + pdfLink(c) + '</section>' +
+      grp('Yanlışlarım', '', wx.questions.length ? examCard(c, wx)
+        : '<div class="test-card"><div class="t">Yanlışlarım</div><div class="d">Henüz yanlış yaptığın soru yok. Testleri çözdükçe yanlışların burada birikir.</div></div>') +
+      grp('Sınav provası', 'hocanın söylediği dağılım', g('prova') + randCard(c, 'gprova', 'Rastgele sınav provası', 'Aynı dağılım, her açılışta farklı sorular.')) +
+      grp('Klasik', n.open + ' soru', g('klasik')) +
+      grp('Soru tipine göre', 'az gördüklerin önce', randCard(c, 'gmc', 'Çoktan seçmeli', n.mc + ' soruluk bankadan 20 soru.') +
+        randCard(c, 'gfill', 'Boşluk doldurma', n.fill + ' soruluk bankadan 15 soru.') + randCard(c, 'gtf', 'Doğru / Yanlış', n.tf + ' soruluk bankadan 20 soru.')) +
+      grp('Konu testleri', 'sınavdaki ağırlığa göre sıralı', g('konu'));
+    bindRand(c);
   }
 
   /* ---------- sınav / pratik ---------- */
@@ -359,6 +439,7 @@
     var exam;
     var m = /^r-(prova|bosluk|vaka)-(\d+)$/.exec(id);
     if (m) exam = randomExam(c, m[1], +m[2]);
+    else if (c.sinav === 'gida' && /^r-g(prova|mc|fill|tf)-0$/.test(id)) exam = gidaRandom(c, id.split('-')[1]);
     else if (id === 'havuz' && c.havuz) exam = havuzExam(c);
     else if (id === 'yanlislar') exam = wrongExam(c);
     else exam = c.exams.filter(function (e) { return e.id === id; })[0];
@@ -440,7 +521,7 @@
       }).join('') + '</ul>';
     } else if (q.type === 'fill') {
       var ic = done ? (correctness(q) ? 'right' : 'wrong') : '';
-      html += '<div class="fill-row"><input type="text" class="fill-in ' + ic + '" value="' + esc(a || '') + '" placeholder="Boşluğa gelecek ifade" autocomplete="off" autocapitalize="off"' + (done ? ' disabled' : '') + '>' +
+      html += '<div class="fill-row"><input type="text" class="fill-in ' + ic + '" value="' + esc(a || '') + '" placeholder="' + (q.iki ? 'İki cevap, araya virgül' : 'Boşluğa gelecek ifade') + '" autocomplete="off" autocapitalize="off"' + (done ? ' disabled' : '') + '>' +
         (S.mode === 'practice' && !done ? '<button type="button" class="btn" data-check>Kontrol et</button><span class="hint">veya Enter</span>' : '') + '</div>';
     } else {
       html += '<textarea class="open-in' + (q.type === 'long' ? ' long' : '') + '" rows="' + (q.type === 'long' ? 8 : 4) + '" placeholder="Cevabını buraya yaz…"' + (done ? ' readonly' : '') + '>' + esc(a || '') + '</textarea>' +

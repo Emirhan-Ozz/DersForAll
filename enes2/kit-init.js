@@ -1,5 +1,5 @@
 (function () {
-  var B = StudyKit.blocks;
+  var B = function (b) { return StudyKit.blocks(b).replace(/!!/g, ''); };
   StudyKit.init({
     index: function () {
       var out = [], C = (window.App && App._all) || [];

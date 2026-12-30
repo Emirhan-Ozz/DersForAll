@@ -1,18 +1,22 @@
 # Devir notu
 
-## Şu anki durum (26.12.2026)
+## Şu anki durum (30.12.2026)
 - **Dal:** `main`; yarım kalan iş yok. Yayında: https://emirhan-ozz.github.io/DersForAll/
-- **Son biten:** Ana sayfa ve bütün alt siteler EncoristDers'in tasarımına geçti. Sude'nin iki sitesi (`sudis/`, `sudis/final/`) krem zemin `#FBFDD8` ve lacivert vurgu `#051F75` kullanır.
-- **Ondan önce:** `sudis/final/` Sude'nin final sitesi (AD307 Edebiyat Kuram ve Yöntemler) ve `sofl2/` Mustafa'nın final sitesi (26.12.2026).
+- **Son biten:** `enes2/` içinde ikinci ders: Gıda Teknolojisi (GIDA 299). 19 konu, 332 soru, 3 prova, PDF notu.
+- **Ondan önce:** Ana sayfa ve bütün alt siteler EncoristDers'in tasarımına geçti. Sude'nin iki sitesi (`sudis/`, `sudis/final/`) krem zemin `#FBFDD8` ve lacivert vurgu `#051F75` kullanır.
+- **Daha önce:** `sudis/final/` Sude'nin final sitesi (AD307 Edebiyat Kuram ve Yöntemler) ve `sofl2/` Mustafa'nın final sitesi (26.12.2026).
 - **Sıradaki:** `muzik/` için testler; şimdilik yalnız anlatım var, Test sekmesi "yakında" gösteriyor. Derslere göre sonra eklenecek.
-- **Karar bekleyen:** yok.
+- **Karar bekleyen:** yok. Gıda dersinin 12. hafta slaydı gelirse eklenecek.
 
 ## Bilinmesi gerekenler
 - Sitenin görünen adı DersDolabı; repo adı ve adresler DersForAll olarak kalır.
 - Bütün siteler ortak tasarımı kullanır; sitenin kendi rengi ve motifi vardır, sol üstte Geri ve Ana sayfa düğmeleri durur. Ayrıntı aşağıda, "Tasarım" bölümünde. Klasör listesi `README.md` dosyasında.
 - Alan girişleri `gate.js` ile açılır; yeni alt site eklenince oraya da kaydı eklenir. Şifreler açık hâlde repoya yazılmaz.
 - `mbp193/` içindeki `content.js`, `questions.js` ve `kod-data.js` üretilen dosyalardır: `mbp193/tools/build.py`.
-- `enes2/`, EnesDers motorunu kullanır; içerik `enes2/data/yem.js` dosyasında.
+- `enes2/`, EnesDers motorunu kullanır; içerik `enes2/data/yem.js` (Yem) ile `gida.js` ve `gida-sorular.js` (Gıda) dosyalarında.
+- Gıda dersinin sınav düzeni `enes2/assets/app.js` içinde `gidaKota`; `c.sinav === 'gida'` olan ders bunu kullanır. Dağılımı ve kapsam dışı konuları hoca söyledi (ışınlama, konserve, turşu, şekerleme, soğutma, dondurma yok). `!!metin!!` hocanın slaytta kırmızı yazdığı yerdir.
+- Gıda PDF notu aynı veriden üretilir: `node enes2/tools/pdf.js`. Veri değişince yeniden çalıştır.
+- Slaytlar kendi içinde çelişiyor (HTST 15 / 20 sn, yoğurt pastörizasyonu, peynir aw, tam buğday oranları); notta ikisi de haftasıyla yazılı. 12. hafta slaydı elimizde yok.
 - `sofl2/`, `sofl1115/` sitesinin stil dosyasını, Python çalıştırıcısını (`pyworker.js`) ve 4 ders PDF'ini ortak kullanır; oradaki değişiklik burayı da etkiler.
 - `sofl2/assets/data.js`, `sofl2/python/data.js` ve `notes.js` üretilen dosyalardır. Kaynak ve betikler `sofl2/build/`: İngilizce `make.py`, Python `make_py.py`, ses kayıtları `make_audio.py` (`edge-tts` ve `imageio-ffmpeg` ister, internete bağlanır).
 - Python finalinin gerçek soru dağılımı bilinmiyor; `sofl2/python/` içindeki puanlar varsayım.
